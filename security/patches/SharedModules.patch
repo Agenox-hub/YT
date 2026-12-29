@@ -1,0 +1,542 @@
+diff --git a/sharedutils/build.gradle b/sharedutils/build.gradle
+index 28f9cce..e3e28ea 100644
+--- a/sharedutils/build.gradle
++++ b/sharedutils/build.gradle
+@@ -53,9 +53,6 @@ dependencies {
+     implementation 'com.squareup.okhttp3:okhttp-dnsoverhttps:' + okhttpVersion
+     implementation 'com.squareup.okhttp3:logging-interceptor:' + okhttpVersion
+     implementation 'com.squareup.okhttp3:okhttp-brotli:' + okhttpBrotliVersion
+-    implementation('com.localebro:okhttpprofiler:' + okhttpProfilerVersion) {
+-        exclude group: 'com.squareup.okhttp3', module: 'okhttp' // force global version
+-    }
+ 
+     // Both libraries should be present.
+     // Use specific version of Cronet instead of one hardcoded inside okhttp extension
+diff --git a/sharedutils/src/main/java/com/liskovsoft/sharedutils/helpers/NetworkHelpers.kt b/sharedutils/src/main/java/com/liskovsoft/sharedutils/helpers/NetworkHelpers.kt
+index 29bf92b..bc2797f 100644
+--- a/sharedutils/src/main/java/com/liskovsoft/sharedutils/helpers/NetworkHelpers.kt
++++ b/sharedutils/src/main/java/com/liskovsoft/sharedutils/helpers/NetworkHelpers.kt
+@@ -6,7 +6,6 @@ import com.liskovsoft.sharedutils.okhttp.DohProviders
+ import info.guardianproject.netcipher.NetCipher
+ import java.net.HttpURLConnection
+ import java.net.URL
+-import javax.net.ssl.HostnameVerifier
+ import javax.net.ssl.HttpsURLConnection
+ 
+ object NetworkHelpers {
+@@ -40,12 +39,9 @@ object NetworkHelpers {
+             val fullUrl = "${url.protocol}://${ipAddress[0].hostName}${url.path}?${url.query}"
+             Log.d("NetworkHelpers", fullUrl)
+ 
+-            val conn = getBestHttpsURLConnection(URL(fullUrl))
+-            // fix SSLPeerUnverifiedException (because we're connecting by ip)
+-            conn.hostnameVerifier = HostnameVerifier { _, _ -> true }
+-            conn
++            getBestHttpsURLConnection(URL(fullUrl))
+         } ?: getBestHttpsURLConnection(url)
+     }
+ 
+     private fun getBestHttpsURLConnection(url: URL): HttpsURLConnection = NetCipher.getCompatibleHttpsURLConnection(url)
+-}
+\ No newline at end of file
++}
+\ No newline at end of file
+diff --git a/sharedutils/src/main/java/com/liskovsoft/sharedutils/okhttp/OkHttpCommons.java b/sharedutils/src/main/java/com/liskovsoft/sharedutils/okhttp/OkHttpCommons.java
+index 319dd65..7bff180 100644
+--- a/sharedutils/src/main/java/com/liskovsoft/sharedutils/okhttp/OkHttpCommons.java
++++ b/sharedutils/src/main/java/com/liskovsoft/sharedutils/okhttp/OkHttpCommons.java
+@@ -8,7 +8,6 @@ import com.liskovsoft.sharedutils.okhttp.interceptors.RateLimitInterceptor;
+ import com.liskovsoft.sharedutils.okhttp.interceptors.RequestScopeInterceptor;
+ import com.liskovsoft.sharedutils.okhttp.interceptors.UnzippingInterceptor;
+ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+-import com.localebro.okhttpprofiler.OkHttpProfilerInterceptor;
+ 
+ import okhttp3.CipherSuite;
+ import okhttp3.ConnectionPool;
+@@ -32,7 +31,6 @@ import java.net.InetSocketAddress;
+ import java.net.PasswordAuthentication;
+ import java.net.Proxy;
+ import java.security.KeyStore;
+-import java.security.cert.CertificateException;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Collections;
+@@ -203,55 +201,6 @@ final class OkHttpCommons {
+         return builder;
+     }
+ 
+-    /**
+-     * Fix github updates on Android 4-7<br/>
+-     * Setting testMode configuration. If set as testMode, the connection will skip certification check<br/>
+-     * The error: CertPathValidatorException: Trust anchor for certification path not found
+-     */
+-    @SuppressWarnings("deprecation")
+-    private static void configureToIgnoreCertificate(OkHttpClient.Builder builder) {
+-        if (VERSION.SDK_INT > 24) { // up to Android 7.0 (NOTE: 7.1 works fine)
+-            return;
+-        }
+-
+-        Log.w(TAG, "Ignore Ssl Certificate");
+-        try {
+-
+-            // Create a trust manager that does not validate certificate chains
+-            final TrustManager[] trustAllCerts = new TrustManager[] {
+-                    new X509TrustManager() {
+-                        @Override
+-                        public void checkClientTrusted(java.security.cert.X509Certificate[] chain, String authType)
+-                                throws CertificateException {
+-                        }
+-
+-                        @Override
+-                        public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String authType)
+-                                throws CertificateException {
+-                        }
+-
+-                        @Override
+-                        public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+-                            return new java.security.cert.X509Certificate[]{};
+-                        }
+-                    }
+-            };
+-
+-            // Install the all-trusting trust manager
+-            //final SSLContext sslContext = SSLContext.getInstance("SSL");
+-            final SSLContext sslContext = SSLContext.getInstance("TLSv1.2");
+-            sslContext.init(null, trustAllCerts, new java.security.SecureRandom());
+-            // Create an ssl socket factory with our all-trusting manager
+-            final SSLSocketFactory sslSocketFactory = new Tls12SocketFactory(sslContext.getSocketFactory());
+-
+-            //builder.sslSocketFactory(sslSocketFactory, (X509TrustManager)trustAllCerts[0]);
+-            builder.sslSocketFactory(sslSocketFactory);
+-            //builder.hostnameVerifier((hostname, session) -> true);
+-        } catch (Exception e) {
+-            Log.w(TAG, "Exception while configuring IgnoreSslCertificate: " + e, e);
+-        }
+-    }
+-
+     /**
+      * Fix for {@link okhttp3.internal.http2.StreamResetException}: stream was reset: CANCEL<br/>
+      * Force HTTP 1.1 protocol<br/>
+@@ -292,7 +241,6 @@ final class OkHttpCommons {
+         okBuilder.proxyAuthenticator(ProxyAuthenticator.INSTANCE);
+         setupConnectionFix(okBuilder);
+         setupConnectionParams(okBuilder);
+-        configureToIgnoreCertificate(okBuilder);
+         fixStreamResetError(okBuilder); // Should I move the line to Retrofit utils?
+         enableRequestScope(okBuilder);
+         enableDecompression(okBuilder);
+@@ -332,23 +280,14 @@ final class OkHttpCommons {
+ 
+     private static void debugSetup(OkHttpClient.Builder okBuilder) {
+         if (BuildConfig.DEBUG) {
+-            // Profiler could cause OutOfMemoryError when testing.
+-            // Also outputs to logcat tons of info.
+-            // If you enable it to all requests - expect slowdowns.
+-            if (enableProfiler) {
+-                addProfiler(okBuilder);
+-            }
++            // The profiler and the body level print the tokens to the logcat
+             addLogger(okBuilder);
+         }
+     }
+ 
+-    private static void addProfiler(OkHttpClient.Builder okBuilder) {
+-        okBuilder.addInterceptor(new OkHttpProfilerInterceptor());
+-    }
+-
+     private static void addLogger(OkHttpClient.Builder okBuilder) {
+         HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
+-        logging.setLevel(HttpLoggingInterceptor.Level.BODY);
++        logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
+         okBuilder.addInterceptor(logging);
+     }
+ 
+diff --git a/sharedutils/src/main/java/com/liskovsoft/sharedutils/prefs/CredentialCipher.java b/sharedutils/src/main/java/com/liskovsoft/sharedutils/prefs/CredentialCipher.java
+new file mode 100644
+index 0000000..1790cb6
+--- /dev/null
++++ b/sharedutils/src/main/java/com/liskovsoft/sharedutils/prefs/CredentialCipher.java
+@@ -0,0 +1,198 @@
++package com.liskovsoft.sharedutils.prefs;
++
++import android.content.Context;
++import android.os.Build.VERSION;
++import android.security.keystore.KeyGenParameterSpec;
++import android.security.keystore.KeyProperties;
++import android.util.Base64;
++
++import androidx.annotation.NonNull;
++import androidx.annotation.Nullable;
++import androidx.annotation.RequiresApi;
++
++import com.liskovsoft.sharedutils.helpers.FileHelpers;
++import com.liskovsoft.sharedutils.mylogger.Log;
++
++import java.io.File;
++import java.nio.charset.Charset;
++import java.security.GeneralSecurityException;
++import java.security.KeyStore;
++import java.security.SecureRandom;
++
++import javax.crypto.Cipher;
++import javax.crypto.KeyGenerator;
++import javax.crypto.SecretKey;
++import javax.crypto.spec.GCMParameterSpec;
++import javax.crypto.spec.SecretKeySpec;
++
++/**
++ * Encrypts the account credentials before they're written to the disk (AES-256-GCM).<br/>
++ * The data key is random and is stored wrapped by a key that never leaves the Android Keystore. The Keystore is asked only once
++ * per process, because it's slow on many TVs.<br/>
++ * There is no fallback to plain text: a credential that can't be encrypted isn't stored (the user signs in again).
++ */
++final class CredentialCipher {
++    private static final String TAG = CredentialCipher.class.getSimpleName();
++    static final String PREFIX = "enc:v1:";
++    private static final String TRANSFORMATION = "AES/GCM/NoPadding";
++    private static final int IV_BYTES = 12;
++    private static final int TAG_BITS = 128;
++    private static final int KEY_BYTES = 32;
++    private static final Charset UTF_8 = Charset.forName("UTF-8");
++    private final KeySource mKeySource;
++
++    interface KeySource {
++        /**
++         * @param create make a new key when there is no usable one. All that was encrypted with the previous one is lost.
++         */
++        @NonNull
++        SecretKey getKey(boolean create) throws GeneralSecurityException;
++    }
++
++    CredentialCipher(Context context) {
++        this(new KeystoreKeySource(context));
++    }
++
++    CredentialCipher(KeySource keySource) {
++        mKeySource = keySource;
++    }
++
++    static boolean isEncrypted(@Nullable String data) {
++        return data != null && data.startsWith(PREFIX);
++    }
++
++    /**
++     * @param name what the data is. The result can't be decrypted under another name.
++     * @return null when it can't be encrypted
++     */
++    @Nullable
++    synchronized String encrypt(@NonNull String name, @NonNull String data) {
++        try {
++            return PREFIX + Base64.encodeToString(seal(mKeySource.getKey(true), name, data.getBytes(UTF_8)), Base64.NO_WRAP);
++        } catch (Exception e) { // some firmwares throw unchecked exceptions from the Keystore
++            Log.e(TAG, "Can't encrypt %s: %s", name, e.getClass().getSimpleName());
++            return null;
++        }
++    }
++
++    /**
++     * @return null when it can't be decrypted (e.g. the data came from another device)
++     */
++    @Nullable
++    synchronized String decrypt(@NonNull String name, @NonNull String data) {
++        try {
++            byte[] sealed = Base64.decode(data.substring(PREFIX.length()), Base64.NO_WRAP);
++            return new String(open(mKeySource.getKey(false), name, sealed), UTF_8);
++        } catch (Exception e) {
++            Log.e(TAG, "Can't decrypt %s: %s", name, e.getClass().getSimpleName());
++            return null;
++        }
++    }
++
++    private static byte[] seal(SecretKey key, String name, byte[] data) throws GeneralSecurityException {
++        Cipher cipher = Cipher.getInstance(TRANSFORMATION);
++        cipher.init(Cipher.ENCRYPT_MODE, key); // the provider makes a random iv (the Keystore doesn't accept one of the caller)
++        cipher.updateAAD(name.getBytes(UTF_8));
++        byte[] iv = cipher.getIV();
++        byte[] encrypted = cipher.doFinal(data);
++
++        if (iv == null || iv.length != IV_BYTES) {
++            throw new GeneralSecurityException("Unexpected iv");
++        }
++
++        byte[] result = new byte[IV_BYTES + encrypted.length];
++        System.arraycopy(iv, 0, result, 0, IV_BYTES);
++        System.arraycopy(encrypted, 0, result, IV_BYTES, encrypted.length);
++        return result;
++    }
++
++    private static byte[] open(SecretKey key, String name, byte[] sealed) throws GeneralSecurityException {
++        if (sealed.length <= IV_BYTES) {
++            throw new GeneralSecurityException("Too short");
++        }
++
++        Cipher cipher = Cipher.getInstance(TRANSFORMATION);
++        cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES));
++        cipher.updateAAD(name.getBytes(UTF_8));
++        return cipher.doFinal(sealed, IV_BYTES, sealed.length - IV_BYTES);
++    }
++
++    private static final class KeystoreKeySource implements KeySource {
++        private static final String KEYSTORE = "AndroidKeyStore";
++        private static final String KEY_ALIAS = "account_credentials_v1";
++        private static final String KEY_FILE = "account_credentials.key";
++        private final Context mContext;
++        private SecretKey mDataKey;
++
++        private KeystoreKeySource(Context context) {
++            mContext = context.getApplicationContext();
++        }
++
++        @NonNull
++        @Override
++        public SecretKey getKey(boolean create) throws GeneralSecurityException {
++            if (mDataKey != null) {
++                return mDataKey;
++            }
++
++            if (VERSION.SDK_INT < 23) {
++                throw new GeneralSecurityException("The Keystore has no AES keys before Android 6");
++            }
++
++            // Not in the backups of the app nor of the system
++            File keyFile = new File(mContext.getNoBackupFilesDir(), KEY_FILE);
++
++            try {
++                mDataKey = unwrap(keyFile);
++            } catch (Exception e) {
++                try {
++                    mDataKey = unwrap(keyFile); // the Keystore service may be not ready right after the boot
++                } catch (Exception e2) {
++                    if (!create) {
++                        throw new GeneralSecurityException("No usable key", e2);
++                    }
++
++                    mDataKey = createKey(keyFile);
++                }
++            }
++
++            return mDataKey;
++        }
++
++        @RequiresApi(23)
++        private SecretKey unwrap(File keyFile) throws Exception {
++            String wrapped = FileHelpers.getFileContents(keyFile);
++            KeyStore keyStore = KeyStore.getInstance(KEYSTORE);
++            keyStore.load(null);
++            SecretKey wrapKey = (SecretKey) keyStore.getKey(KEY_ALIAS, null);
++
++            if (wrapped == null || wrapKey == null) {
++                throw new GeneralSecurityException("No key");
++            }
++
++            return new SecretKeySpec(open(wrapKey, KEY_FILE, Base64.decode(wrapped, Base64.NO_WRAP)), "AES");
++        }
++
++        @RequiresApi(23)
++        private SecretKey createKey(File keyFile) throws GeneralSecurityException {
++            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE);
++            generator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
++                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
++                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
++                    .setKeySize(256)
++                    .build());
++
++            byte[] key = new byte[KEY_BYTES];
++            new SecureRandom().nextBytes(key);
++
++            String wrapped = Base64.encodeToString(seal(generator.generateKey(), KEY_FILE, key), Base64.NO_WRAP);
++            FileHelpers.stringToFile(wrapped, keyFile);
++
++            if (!wrapped.equals(FileHelpers.getFileContents(keyFile))) {
++                throw new GeneralSecurityException("Can't store the key");
++            }
++
++            return new SecretKeySpec(key, "AES");
++        }
++    }
++}
+diff --git a/sharedutils/src/main/java/com/liskovsoft/sharedutils/prefs/GlobalPreferences.java b/sharedutils/src/main/java/com/liskovsoft/sharedutils/prefs/GlobalPreferences.java
+index 8e39ade..7a9773f 100644
+--- a/sharedutils/src/main/java/com/liskovsoft/sharedutils/prefs/GlobalPreferences.java
++++ b/sharedutils/src/main/java/com/liskovsoft/sharedutils/prefs/GlobalPreferences.java
+@@ -23,6 +23,7 @@ final public class GlobalPreferences extends SharedPreferencesBase {
+     private static final String SHARED_PREFERENCES_NAME = GlobalPreferences.class.getName();
+     private final static String MEDIA_SERVICE_ACCOUNT_DATA = "media_service_account_data";
+     private final static String OAUTH2_ACCOUNT_DATA = "oauth2_account_data";
++    private final static String MEDIA_SERVICE_TOKENS = "media_service_tokens";
+     private final static String MEDIA_SERVICE_DATA = "media_service_data";
+     private static final String RECOMMENDED_PLAYLIST_TYPE = "recommended_playlist_type";
+     private static final String PREFERRED_LANGUAGE_DATA = "preferred_language_data";
+@@ -32,9 +33,11 @@ final public class GlobalPreferences extends SharedPreferencesBase {
+     private static final String CONTENT_BLOCK_ALT_SERVER = "content_block_alt_server";
+     private static final String IS_24_HOUR_LOCALE_ENABLED = "is_24_hour_locale_enabled";
+     private static final List<Runnable> sCallbacks = new CopyOnWriteArrayList<>(); // fix ConcurrentModificationException
++    private final CredentialCipher mCredentialCipher;
+ 
+     private GlobalPreferences(Context context) {
+         super(context, SHARED_PREFERENCES_NAME);
++        mCredentialCipher = new CredentialCipher(context);
+     }
+ 
+     public static GlobalPreferences instance(Context context) {
+@@ -87,11 +90,11 @@ final public class GlobalPreferences extends SharedPreferencesBase {
+     //}
+ 
+     public String getMediaServiceAccountData() {
+-        return getData(MEDIA_SERVICE_ACCOUNT_DATA);
++        return getCredential(MEDIA_SERVICE_ACCOUNT_DATA);
+     }
+ 
+     public void setMediaServiceAccountData(String data) {
+-        setData(MEDIA_SERVICE_ACCOUNT_DATA, data);
++        setCredential(MEDIA_SERVICE_ACCOUNT_DATA, data);
+     }
+ 
+     //public String getOAuth2AccountData() {
+@@ -103,11 +106,22 @@ final public class GlobalPreferences extends SharedPreferencesBase {
+     //}
+ 
+     public String getOAuth2AccountData() {
+-        return getData(OAUTH2_ACCOUNT_DATA);
++        return getCredential(OAUTH2_ACCOUNT_DATA);
+     }
+ 
+     public void setOAuth2AccountData(String data) {
+-        setData(OAUTH2_ACCOUNT_DATA, data);
++        setCredential(OAUTH2_ACCOUNT_DATA, data);
++    }
++
++    /**
++     * The short-lived tokens made for the selected account
++     */
++    public String getMediaServiceTokens() {
++        return getCredential(MEDIA_SERVICE_TOKENS);
++    }
++
++    public void setMediaServiceTokens(String data) {
++        setCredential(MEDIA_SERVICE_TOKENS, data);
+     }
+ 
+     //public String getMediaServiceData() {
+@@ -174,6 +188,33 @@ final public class GlobalPreferences extends SharedPreferencesBase {
+         putBoolean(IS_24_HOUR_LOCALE_ENABLED, enable);
+     }
+     
++    /**
++     * NOTE: the names of the credentials should be in sync with BackupSanitizer (app)
++     */
++    @Nullable
++    private String getCredential(String key) {
++        String stored = getData(key);
++
++        if (stored == null || stored.isEmpty()) {
++            return null;
++        }
++
++        if (CredentialCipher.isEncrypted(stored)) {
++            return mCredentialCipher.decrypt(key, stored);
++        }
++
++        setCredential(key, stored); // was stored in plain text by a previous version
++
++        return stored;
++    }
++
++    private void setCredential(String key, @Nullable String data) {
++        String encrypted = data != null && !data.isEmpty() ? mCredentialCipher.encrypt(key, data) : null;
++
++        // Never leave the previous credential nor write the new one in plain text. NOTE: null doesn't change the file.
++        setData(key, encrypted != null ? encrypted : "");
++    }
++
+     @Override
+     protected String getPrefsDir() {
+         return PREFS_DIR;
+diff --git a/sharedutils/src/test/java/com/liskovsoft/sharedutils/prefs/CredentialCipherTest.java b/sharedutils/src/test/java/com/liskovsoft/sharedutils/prefs/CredentialCipherTest.java
+new file mode 100644
+index 0000000..0a93c3a
+--- /dev/null
++++ b/sharedutils/src/test/java/com/liskovsoft/sharedutils/prefs/CredentialCipherTest.java
+@@ -0,0 +1,82 @@
++package com.liskovsoft.sharedutils.prefs;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertNotEquals;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertTrue;
++
++import android.content.Context;
++
++import com.liskovsoft.sharedutils.helpers.FileHelpers;
++
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.RuntimeEnvironment;
++
++import java.io.File;
++import java.security.GeneralSecurityException;
++
++import javax.crypto.spec.SecretKeySpec;
++
++@RunWith(RobolectricTestRunner.class)
++public class CredentialCipherTest {
++    private static final String TOKEN = "1//refresh-token ñ";
++
++    @Test
++    public void dataIsRestored() {
++        CredentialCipher cipher = cipher(1);
++        String encrypted = cipher.encrypt("a", TOKEN);
++
++        assertTrue(CredentialCipher.isEncrypted(encrypted));
++        assertFalse(encrypted.contains("refresh"));
++        assertEquals(TOKEN, cipher.decrypt("a", encrypted));
++        assertNotEquals(encrypted, cipher.encrypt("a", TOKEN)); // iv isn't reused
++    }
++
++    @Test
++    public void wrongKeyNameOrDataIsRejected() {
++        String encrypted = cipher(1).encrypt("a", TOKEN);
++
++        assertNull(cipher(2).decrypt("a", encrypted));
++        assertNull(cipher(1).decrypt("b", encrypted));
++        assertNull(cipher(1).decrypt("a", encrypted.substring(0, encrypted.length() - 8)));
++        assertNull(cipher(1).decrypt("a", CredentialCipher.PREFIX));
++        assertNull(cipher(1).decrypt("a", CredentialCipher.PREFIX + "%%%"));
++    }
++
++    @Test
++    public void noKeyNoPlainText() {
++        CredentialCipher cipher = new CredentialCipher(create -> {
++            throw new GeneralSecurityException("No key");
++        });
++
++        assertNull(cipher.encrypt("a", TOKEN));
++    }
++
++    /**
++     * There is no Android Keystore in the unit tests, the same as on a device where it's broken
++     */
++    @Test
++    public void plainTextIsRemovedWhenKeystoreIsBroken() {
++        Context context = RuntimeEnvironment.application;
++        File file = new File(FileHelpers.getFilesDir(context), "global_prefs/oauth2_account_data");
++        FileHelpers.stringToFile(TOKEN, file);
++
++        GlobalPreferences prefs = GlobalPreferences.instance(context);
++
++        assertEquals(TOKEN, prefs.getOAuth2AccountData()); // still works till the restart
++        assertFalse(FileHelpers.getFileContents(file).contains("refresh"));
++
++        prefs.setOAuth2AccountData(TOKEN);
++        assertFalse(FileHelpers.getFileContents(file).contains("refresh"));
++        assertNull(prefs.getOAuth2AccountData());
++    }
++
++    private static CredentialCipher cipher(int seed) {
++        byte[] key = new byte[32];
++        key[0] = (byte) seed;
++        return new CredentialCipher(create -> new SecretKeySpec(key, "AES"));
++    }
++}

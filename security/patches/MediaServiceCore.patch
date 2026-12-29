@@ -1,0 +1,87 @@
+diff --git a/youtubeapi/build.gradle b/youtubeapi/build.gradle
+index 1afa3faf..f58609b7 100644
+--- a/youtubeapi/build.gradle
++++ b/youtubeapi/build.gradle
+@@ -90,9 +90,8 @@ dependencies {
+     //implementation(name: 'j2v8-6.2.1', ext: 'aar')
+     //implementation files('libs/j2v8-6.2.1-fixed.aar')
+     // https://stackoverflow.com/questions/60878599/error-building-android-library-direct-local-aar-file-dependencies-are-not-supp
+-    stbetaImplementation project(':j2v8')
+-    ststableImplementation project(':j2v8')
+-    stfdroidImplementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
++    // NOTE: project(':j2v8') has native libraries of unknown origin. Use the official ones.
++    implementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
+ 
+     // Add kotlin support libs
+     implementation 'androidx.core:core-ktx:' + kotlinCoreXVersion
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthService.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthService.java
+index 5813a05a..a189bb4a 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthService.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/auth/V2/AuthService.java
+@@ -97,10 +97,7 @@ public class AuthService {
+         if (tokenResult != null && tokenResult.getRefreshToken() != null) {
+             return tokenResult;
+         } else {
+-            String msg = String.format("Error. Refresh token is empty!\nDebug data: device code: %s, client id: %s, client secret: %s\nError msg: %s",
+-                    deviceCode,
+-                    mAppService.getClientId(),
+-                    mAppService.getClientSecret(),
++            String msg = String.format("Error. Refresh token is empty!\nError msg: %s",
+                     tokenResult != null ? tokenResult.getError() : "");
+ 
+             Log.e(TAG, msg);
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServiceData.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServiceData.java
+index fe0dd917..530958b1 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServiceData.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServiceData.java
+@@ -70,6 +70,7 @@ public class MediaServiceData {
+     private boolean mIsSabrLiveEnabled;
+     private String mKeptAuthHeader;
+     private String mKeptTvPoToken;
++    private String mPersistedTokens;
+ 
+     private static class MediaServiceCache extends SharedPreferencesBase {
+         private static final String PREF_NAME = MediaServiceCache.class.getSimpleName();
+@@ -351,8 +352,12 @@ public class MediaServiceData {
+         mFailedAppInfo = Helpers.parseItem(split, 24, AppInfoCached::fromString);
+         mIsLegacyUIEnabled = Helpers.parseBoolean(split, 25);
+         mIsSabrLiveEnabled = Helpers.parseBoolean(split, 26);
+-        mKeptAuthHeader = Helpers.parseStr(split, 27);
+-        mKeptTvPoToken = Helpers.parseStr(split, 28);
++        // 27, 28: null, moved to the encrypted storage
++
++        String[] tokens = Helpers.splitData(mGlobalPrefs.getMediaServiceTokens());
++
++        mKeptAuthHeader = Helpers.parseStr(tokens, 0);
++        mKeptTvPoToken = Helpers.parseStr(tokens, 1);
+ 
+         boolean isAppUpdated = mOldAppVersion != null && !Helpers.equals(mOldAppVersion, appVersion);
+ 
+@@ -361,6 +366,10 @@ public class MediaServiceData {
+         }
+ 
+         mOldAppVersion = appVersion;
++
++        if (Helpers.parseStr(split, 27) != null || Helpers.parseStr(split, 28) != null) {
++            persistNow(); // remove the plain text tokens of a previous version
++        }
+     }
+ 
+     private void restoreCachedData() {
+@@ -383,7 +392,15 @@ public class MediaServiceData {
+                         null, mEnabledFormats, null, null, mPoToken, mAppInfo,
+                         null, mClientData, mHiddenContent, mIsMoreSubtitlesUnlocked,
+                         null, mVisitorCookie, null, null, mFailedAppInfo, mIsLegacyUIEnabled,
+-                        mIsSabrLiveEnabled, mKeptAuthHeader, mKeptTvPoToken));
++                        mIsSabrLiveEnabled, null, null));
++
++        String tokens = Helpers.mergeData(mKeptAuthHeader, mKeptTvPoToken);
++
++        // Don't encrypt the same data each time
++        if (!Helpers.equals(tokens, mPersistedTokens)) {
++            mGlobalPrefs.setMediaServiceTokens(tokens);
++            mPersistedTokens = tokens;
++        }
+     }
+ 
+     private void persistCachedDataInt() {

@@ -48,7 +48,19 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         sInstance = null;
     }
 
+    /**
+     * There are no updates till the app has its own update server
+     */
+    public static boolean isUpdateSupported(Context context) {
+        return context.getResources().getStringArray(R.array.update_urls).length > 0;
+    }
+
     public void start(boolean forceCheck) {
+        if (mUpdateManifestUrls.length == 0) {
+            onFinish();
+            return;
+        }
+
         mIsForceCheck = forceCheck;
 
         if (forceCheck) {

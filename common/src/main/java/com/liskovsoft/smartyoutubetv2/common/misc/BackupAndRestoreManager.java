@@ -189,7 +189,8 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
 
         if (mSharedPrefsDir.isDirectory() && !FileHelpers.isEmpty(mSharedPrefsDir)) {
             File destination = new File(target, mSharedPrefsDir.getName());
-            FileHelpers.copy(mSharedPrefsDir, destination, file -> Helpers.endsWithAny(file.getName(), Utils.BACKUP_PREFS), null);
+            FileHelpers.copy(mSharedPrefsDir, destination, file -> Helpers.endsWithAny(file.getName(), Utils.BACKUP_PREFS) && BackupSanitizer.isSafeToCopy(file), null);
+            BackupSanitizer.copyPrefs(mSharedPrefsDir, destination);
 
             // Don't store unique id
             FileHelpers.delete(new File(destination, HiddenPrefs.SHARED_PREFERENCES_NAME + ".xml"));
@@ -197,21 +198,35 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
 
         if (mFilesDir.isDirectory() && !FileHelpers.isEmpty(mFilesDir)) {
             File destination = new File(target, mFilesDir.getName());
-            FileHelpers.copy(mFilesDir, destination, null, dir -> Helpers.equalsAny(dir.getName(), Utils.BACKUP_DIRS));
+            FileHelpers.copy(mFilesDir, destination, BackupSanitizer::isSafeToCopy, dir -> Helpers.equalsAny(dir.getName(), Utils.BACKUP_DIRS));
         }
     }
 
     private void restoreData(String backupName) {
         Log.d(TAG, "App just updated. Restoring data...");
 
-        File currentBackup = getBackupCheck(backupName);
+        if (restoreFromDir(getBackupCheck(backupName))) {
+            MessageHelpers.showMessage(mContext, R.string.msg_done);
+
+            // NOTE: Don't restart the app, just kill. The reboot will broke the files.
+            // To apply settings we need to kill the app
+            new Handler(mContext.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 1_000);
+        } else {
+            Log.d(TAG, "Oops. Backup folder is empty.");
+            MessageHelpers.showLongMessage(mContext, "Oops. Backup folder is empty.");
+        }
+    }
+
+    /**
+     * Replace the settings with ones from the backup. The credentials inside the backup are ignored, the current accounts stay.
+     * @param currentBackup has dirs: /files /shared_prefs
+     */
+    boolean restoreFromDir(File currentBackup) {
         File sharedPrefsBackupDir = new File(currentBackup, SHARED_PREFS_SUBDIR);
         File filesBackupDir = new File(currentBackup, FILES_SUBDIR);
 
         if (FileHelpers.isEmpty(sharedPrefsBackupDir)) {
-            Log.d(TAG, "Oops. Backup folder is empty.");
-            MessageHelpers.showLongMessage(mContext, "Oops. Backup folder is empty.");
-            return;
+            return false;
         }
 
         if (mSharedPrefsDir.isDirectory()) {
@@ -219,15 +234,13 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
             FileHelpers.delete(mSharedPrefsDir);
         }
 
-        FileHelpers.copy(sharedPrefsBackupDir, mSharedPrefsDir);
-        FileHelpers.copy(filesBackupDir, mFilesDir);
+        FileHelpers.copy(sharedPrefsBackupDir, mSharedPrefsDir, BackupSanitizer::isSafeToCopy, null);
+        BackupSanitizer.copyPrefs(sharedPrefsBackupDir, mSharedPrefsDir);
+        // Only the known dirs: e.g. a native library shouldn't come from the backup
+        FileHelpers.copy(filesBackupDir, mFilesDir, BackupSanitizer::isSafeToCopy, dir -> Helpers.equalsAny(dir.getName(), Utils.BACKUP_DIRS));
         fixFileNames(mSharedPrefsDir);
 
-        MessageHelpers.showMessage(mContext, R.string.msg_done);
-
-        // NOTE: Don't restart the app, just kill. The reboot will broke the files.
-        // To apply settings we need to kill the app
-        new Handler(mContext.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 1_000);
+        return true;
     }
 
     /**

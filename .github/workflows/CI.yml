@@ -40,17 +40,17 @@ jobs:
         run: >
           ./gradlew
           :sharedutils:testDebugUnitTest --tests '*CredentialCipherTest'
-          :youtubeapi:testStbetaDebugUnitTest --tests '*KeptTokensTest'
-          :common:testStbetaDebugUnitTest
+          :youtubeapi:testStstableDebugUnitTest --tests '*KeptTokensTest'
+          :common:testStstableDebugUnitTest
 
       - name: Lint
-        run: ./gradlew lintStbetaRelease
+        run: ./gradlew lintStstableRelease
 
       - name: Build (unsigned)
-        run: ./gradlew assembleStbetaRelease
+        run: ./gradlew assembleStstableRelease
 
       - name: Check the built APK
-        run: ./security/check-apk.sh smarttubetv/build/outputs/apk/stbeta/release/*.apk
+        run: ./security/check-apk.sh smarttubetv/build/outputs/apk/ststable/release/*.apk
 
       - name: Upload Lint Report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

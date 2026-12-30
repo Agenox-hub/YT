@@ -45,18 +45,18 @@ niega a compilar si faltan los cambios.
 
 ## Compilar y comprobar
 
-Requiere JDK 11 (Robolectric 4.6.1 no admite 17) y Android SDK 34. No hace falta ninguna clave.
+Requiere JDK 11 (Robolectric 4.6.1 no admite 17) y Android SDK 34. No hace falta ninguna clave. La variante `ststable` es **RastaClaus TV** (`com.agenox.rastaclaustv`).
 
 ```bash
 git submodule update --init
-./gradlew assembleStbetaRelease
-./security/check-apk.sh smarttubetv/build/outputs/apk/stbeta/release/*.apk
+./gradlew assembleStstableRelease
+./security/check-apk.sh smarttubetv/build/outputs/apk/ststable/release/*.apk
 ```
 
 Al cambiar una dependencia hay que comprobar su origen, regenerar los hashes y revisar el diff:
 
 ```bash
-./gradlew --write-verification-metadata sha256 assembleStbetaRelease assembleStstableRelease assembleStfdroidRelease lintStbetaRelease :common:testStbetaDebugUnitTest
+./gradlew --write-verification-metadata sha256 assembleStbetaRelease assembleStstableRelease assembleStfdroidRelease lintStstableRelease :common:testStstableDebugUnitTest
 ```
 
 ## Comprobado
@@ -77,7 +77,8 @@ Al cambiar una dependencia hay que comprobar su origen, regenerar los hashes y r
 | **M7** Permisos amplios: todos los archivos, superposición y Bluetooth. | Revisar uno a uno probando en TV. |
 | **M9** Control remoto DIAL sin autenticación en la red local. | Desactivarlo si no se usa. |
 | `usesCleartextTraffic` sigue activo. | Limitarlo tras probar la reproducción. |
-| Identificadores `org.smarttube.*` iguales a los de la app original. | Decidir uno propio **antes** de la primera instalación; cambiarlo luego obliga a reinstalar. |
+| **Dependencia del desarrollador original:** al vincular Google Drive, la app descarga de `github.com/yuliskov` (`constants.json`) la identificación OAuth y la clave de la API de Google. | No usar la copia en Drive hasta crear un proyecto propio en Google Cloud y sustituirla en `ConstantsApi`. |
+| Las variantes `stbeta` y `stfdroid` conservan identificador, nombre y logotipo de SmartTube. | Distribuir solo `ststable`. |
 | La rama `master` no está protegida y Dependabot está desactivado. | Activarlos en GitHub. |
 | Es un cliente no oficial de YouTube: Google puede bloquear la app o limitar la cuenta. | Usar una cuenta dedicada. |
 
@@ -116,8 +117,8 @@ adb shell getprop ro.product.cpu.abilist
 
 **Red**
 - [ ] Con un proxy de certificado no confiable, la app rechaza la conexión.
-- [ ] El tráfico de una sesión no contacta con `api.qrserver.com`, Firebase ni `github.com/yuliskov`.
+- [ ] El tráfico de una sesión no contacta con `api.qrserver.com` ni Firebase, y solo contacta con `github.com/yuliskov` si se vincula Google Drive.
 
 **Antes de distribuir**
-- [ ] CI en verde en GitHub, ramas de los forks integradas e identificador de app decidido.
+- [ ] CI en verde en GitHub, ramas de los forks integradas.
 - [ ] Clave de firma nueva, guardada fuera del repositorio y de CI ordinaria.

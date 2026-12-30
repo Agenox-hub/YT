@@ -1,10 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
+import com.liskovsoft.smartyoutubetv2.common.R;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
-import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -12,7 +12,6 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.disposables.Disposable;
 
 public class YTSignInPresenter extends SignInPresenter {
-    private static final String TAG = YTSignInPresenter.class.getSimpleName();
     private static final String SIGN_IN_URL = "https://yt.be/activate"; // 18+, no search history
     private static final String QR_SIGN_IN_URL = "https://youtube.com/qr/activate/";
     //private static final String SIGN_IN_URL = "https://youtube.com/tv/activate"; // 18+, no search history
@@ -21,6 +20,7 @@ public class YTSignInPresenter extends SignInPresenter {
     private static YTSignInPresenter sInstance;
     private final ServiceManager mService;
     private Disposable mSignInAction;
+    private boolean mIsCodeShown;
 
     private YTSignInPresenter(Context context) {
         super(context);
@@ -51,28 +51,34 @@ public class YTSignInPresenter extends SignInPresenter {
     @Override
     public void onViewInitialized() {
         super.onViewInitialized();
-        RxHelper.disposeActions(mSignInAction);
         updateUserCode();
     }
 
     @Override
-    public void onActionClicked() {
-        if (getView() != null) {
-            getView().close();
-        }
+    public void onRetryClicked() {
+        updateUserCode();
+    }
+
+    @Override
+    public void onCancel() {
+        RxHelper.disposeActions(mSignInAction);
     }
 
     private void updateUserCode() {
+        RxHelper.disposeActions(mSignInAction);
+        mIsCodeShown = false;
+
+        if (getView() != null) {
+            getView().showLoading(getContext().getString(R.string.signin_link_youtube_title));
+        }
+
         mSignInAction = mService.getSignInService().signInObserve()
                 .subscribe(
-                        userCode ->
-                                getView().showCode(userCode, SIGN_IN_URL, QR_SIGN_IN_URL + userCode.replace(" ", "-")),
-                        error -> {
-                            Log.e(TAG, "Sign in error: %s", error.getMessage());
-                            if (getView() != null) {
-                                getView().showCode(error.getMessage(), "");
-                            }
+                        userCode -> {
+                            mIsCodeShown = true;
+                            showCode(userCode, SIGN_IN_URL, QR_SIGN_IN_URL + userCode.replace(" ", "-"));
                         },
+                        error -> showError(error, mIsCodeShown),
                         () -> {
                             // Success
                             if (getView() != null) {

@@ -47,6 +47,11 @@ build/
 log.txt
 android.keystore
 android-upd2.keystore
+*.jks
+*.keystore
+*.p12
+keystore.properties
+google-services.json
 build.log
 notes.txt
 out.txt

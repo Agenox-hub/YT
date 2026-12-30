@@ -3,10 +3,11 @@
     <!-- Default, same as xhdpi -->
     <!-- 320dpi, Amazon Fire TV Stick -->
 
-    <dimen name="card_width">200dp</dimen>
-    <dimen name="card_height">110dp</dimen>
+    <!-- 16:9, about three cards per row (scale 1.0x). Old value: 194x109dp -->
+    <dimen name="card_width">256dp</dimen>
+    <dimen name="card_height">144dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
-    <dimen name="card_badge_text_size">14sp</dimen>
+    <dimen name="card_badge_text_size">12sp</dimen>
 
     <dimen name="shorts_card_width">120dp</dimen>
     <dimen name="shorts_card_height">200dp</dimen>
@@ -14,7 +15,7 @@
     <dimen name="tiny_card_width">150dp</dimen>
     <dimen name="tiny_card_height">25dp</dimen>
 
-    <dimen name="channel_card_width">200dp</dimen>
+    <dimen name="channel_card_width">194dp</dimen>
     <dimen name="channel_card_height">30dp</dimen>
     <dimen name="channel_card_text_width">140dp</dimen>
 
@@ -22,13 +23,13 @@
     <!-- Old value: 15dp -->
     <dimen name="settings_image_padding">25dp</dimen>
     <!-- Old value: 100dp -->
-    <dimen name="settings_card_width">128dp</dimen>
+    <dimen name="settings_card_width">123dp</dimen>
     <dimen name="settings_card_height">100dp</dimen>
 
     <dimen name="pip_title_max_width">370dp</dimen>
     <dimen name="pip_title_size">24sp</dimen>
     <dimen name="pip_title_date_size">12sp</dimen>
-    <dimen name="browse_global_time_size">30sp</dimen>
+    <dimen name="browse_global_time_size">24sp</dimen>
 
     <!-- Card view default size -->
     <!--
@@ -81,13 +82,25 @@
     You can also override ShadowOverlayHelper.Options createShadowOverlayOptions() in
     ListRowPresenter which gives you some ability to change corner radius and focused and unfocused z.
     -->
-    <dimen name="lb_rounded_rect_corner_radius">12dp</dimen>
+    <dimen name="lb_rounded_rect_corner_radius">10dp</dimen>
 
     <!-- MOD: Zoom factor of focused button (SearchOrbView, default: 120%) -->
     <!--<item name="lb_search_orb_focused_zoom" type="fraction">120%</item>-->
 
     <!-- MOD: Zoom factor of focused sidebar header (default: 1.2) -->
-    <!--<item format="float" name="lb_browse_header_select_scale" type="dimen">1.2</item>-->
+    <item format="float" name="lb_browse_header_select_scale" type="dimen">1.04</item>
+    <!-- MOD: Opacity of unfocused sidebar header (default: 50%) -->
+    <item name="lb_browse_header_unselect_alpha" type="fraction">64%</item>
+    <!-- MOD: Subtle shadow of focused card (default: 10dp) -->
+    <dimen name="lb_material_shadow_focused_z">4dp</dimen>
+
+    <!-- Dialogs and settings panel -->
+    <dimen name="dialog_corner_radius">16dp</dimen>
+    <dimen name="dialog_panel_margin">16dp</dimen>
+    <dimen name="lb_preference_decor_title_text_size">22sp</dimen>
+    <dimen name="lb_preference_item_primary_text_size">16sp</dimen>
+    <dimen name="lb_preference_item_secondary_text_size">13sp</dimen>
+    <dimen name="lb_preference_item_padding_end">32dp</dimen>
 
     <!--
     Space between cards. Origin: 8dp More info:
@@ -95,23 +108,39 @@
     -->
     <!--<dimen name="lb_browse_item_horizontal_spacing">15dp</dimen>-->
     <!--<dimen name="lb_browse_item_vertical_spacing">15dp</dimen>-->
-    <dimen name="grid_item_horizontal_spacing">15dp</dimen>
-    <dimen name="grid_item_vertical_spacing">15dp</dimen>
+    <dimen name="grid_item_horizontal_spacing">28dp</dimen>
+    <dimen name="grid_item_vertical_spacing">24dp</dimen>
     <dimen name="grid_horizontal_margin">25dp</dimen>
 
     <!-- Browse headers spacing. Origin: 21dp -->
     <!--<dimen name="lb_browse_headers_vertical_spacing">10dp</dimen>-->
-    <dimen name="browse_headers_vertical_spacing">10dp</dimen>
+    <dimen name="browse_headers_vertical_spacing">2dp</dimen>
+    <dimen name="browse_headers_padding_start">36dp</dimen>
+    <!-- Space above and below the cards of a row. Origin: 8dp -->
+    <dimen name="row_vertical_padding">12dp</dimen>
 
     <!-- Vine card widget values -->
     <dimen name="lb_basic_card_main_width">140dp</dimen>
     <dimen name="lb_basic_card_main_height">188dp</dimen>
-    <dimen name="lb_basic_card_info_height">52dp</dimen>
-    <dimen name="lb_basic_card_info_padding">6dp</dimen>
+    <dimen name="lb_basic_card_info_height">56dp</dimen>
+    <dimen name="lb_basic_card_info_padding">8dp</dimen>
     <dimen name="lb_basic_card_info_text_margin">2dp</dimen>
     <dimen name="lb_basic_card_title_text_size">16sp</dimen>
-    <dimen name="lb_basic_card_content_text_size">12sp</dimen>
+    <dimen name="lb_basic_card_content_text_size">13sp</dimen>
     <dimen name="lb_basic_card_info_badge_size">16dp</dimen>
+    <!-- The caption has no background: align it with the thumbnail -->
+    <dimen name="lb_basic_card_info_padding_horizontal">2dp</dimen>
+    <dimen name="lb_basic_card_info_padding_top">10dp</dimen>
+
+    <!-- Player panel -->
+    <dimen name="player_button_size">48dp</dimen>
+    <dimen name="player_play_button_size">60dp</dimen>
+    <dimen name="player_controls_row_height">68dp</dimen>
+    <dimen name="lb_playback_controls_child_margin_default">56dp</dimen>
+    <dimen name="lb_playback_transport_progressbar_active_radius">8dp</dimen>
+    <dimen name="lb_playback_transport_control_info_margin_bottom">8dp</dimen>
+    <dimen name="lb_details_description_title_text_size">24sp</dimen>
+    <dimen name="lb_details_description_title_resized_text_size">22sp</dimen>
 
     <!-- Elements below aren't used in the app -->
     <dimen name="spinner_width">50dp</dimen>

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
+import android.view.View;
 import android.widget.ImageView.ScaleType;
 import android.widget.TextView;
 import androidx.leanback.widget.ImageCardView;
@@ -17,6 +18,7 @@ public class ComplexImageCardView extends ImageCardView {
     private Handler mHandler;
     private boolean mIsCardTextAutoScrollEnabled;
     private boolean mIsBadgeEnabled;
+    private int mTitleLinesNum = 1;
 
     public ComplexImageCardView(Context context) {
         super(context);
@@ -139,8 +141,11 @@ public class ComplexImageCardView extends ImageCardView {
             return;
         }
 
+        // The second line follows a short title, see updateInfoHeight
+        titleView.setMinLines(1);
         titleView.setMaxLines(lines);
-        titleView.setLines(lines);
+        mTitleLinesNum = lines;
+        updateInfoHeight();
     }
 
     public void setContentLinesNum(int lines) {
@@ -152,6 +157,26 @@ public class ComplexImageCardView extends ImageCardView {
 
         contentView.setMaxLines(lines);
         contentView.setLines(lines);
+        updateInfoHeight();
+    }
+
+    /**
+     * All cards should have the same height regardless of the title length
+     */
+    private void updateInfoHeight() {
+        View infoField = findViewById(R.id.info_field);
+        TextView titleView = findViewById(R.id.title_text);
+        TextView contentView = findViewById(R.id.content_text);
+
+        if (infoField == null || titleView == null || contentView == null) {
+            return;
+        }
+
+        int titleHeight = titleView.getVisibility() == GONE ? 0 : titleView.getLineHeight() * mTitleLinesNum
+                + getResources().getDimensionPixelSize(R.dimen.lb_basic_card_info_text_margin);
+        int contentHeight = contentView.getVisibility() == GONE ? 0 : contentView.getLineHeight() * contentView.getMaxLines();
+
+        infoField.setMinimumHeight(infoField.getPaddingTop() + infoField.getPaddingBottom() + titleHeight + contentHeight);
     }
 
     public void enableBadge(boolean enabled) {
@@ -169,10 +194,12 @@ public class ComplexImageCardView extends ImageCardView {
 
     public void enableTitle(boolean enabled) {
         ViewUtil.enableView(findViewById(R.id.title_text), enabled);
+        updateInfoHeight();
     }
 
     public void enableContent(boolean enabled) {
         ViewUtil.enableView(findViewById(R.id.content_text), enabled);
+        updateInfoHeight();
     }
 
     /**

@@ -25,6 +25,11 @@ public class SplashActivity extends MotherActivity implements SplashView {
     }
 
     @Override
+    protected void initTheme() {
+        // Keep the startup screen from the manifest until the next activity is drawn
+    }
+
+    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
 

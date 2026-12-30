@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
+import android.text.TextUtils;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.utils.SignInUrlHelper;
+import java.io.IOException;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
@@ -59,9 +63,55 @@ public class SignInPresenter extends BasePresenter<SignInView> {
         mPresenter.onViewInitialized();
     }
 
-    public void onActionClicked() {
+    /**
+     * The user wants to use another code
+     */
+    public void onRetryClicked() {
         if (mPresenter != null) {
-            mPresenter.onActionClicked();
+            mPresenter.onRetryClicked();
+        }
+    }
+
+    /**
+     * The user has left the screen. Don't wait for the confirmation anymore.
+     */
+    public void onCancel() {
+        if (mPresenter != null) {
+            mPresenter.onCancel();
+        }
+    }
+
+    protected final void showCode(String userCode, String signInUrl, String qrCodeUrl) {
+        if (getView() == null) {
+            return;
+        }
+
+        if (TextUtils.isEmpty(userCode) || !SignInUrlHelper.isTrusted(signInUrl) || !SignInUrlHelper.isTrusted(qrCodeUrl)) {
+            Log.e(TAG, "Sign in error: empty code or unknown sign in page");
+            onCancel();
+            getView().showConnectionError();
+            return;
+        }
+
+        getView().showCode(userCode, signInUrl, qrCodeUrl);
+    }
+
+    /**
+     * NOTE: don't log or show the message of the error, it may contain the device code
+     */
+    protected final void showError(Throwable error, boolean isCodeShown) {
+        boolean isExpired = isCodeShown && !(error.getCause() instanceof IOException);
+
+        Log.e(TAG, "Sign in error: %s", isExpired ? "the code isn't confirmed in time" : "the service isn't available");
+
+        if (getView() == null) {
+            return;
+        }
+
+        if (isExpired) {
+            getView().showExpired();
+        } else {
+            getView().showConnectionError();
         }
     }
 

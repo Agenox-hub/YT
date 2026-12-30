@@ -23,7 +23,6 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 import io.reactivex.Observable;
@@ -35,14 +34,9 @@ public class GDriveBackupManager {
     @SuppressLint("StaticFieldLeak")
     private static GDriveBackupManager sInstance;
     private final Context mContext;
-    private static final String FILES_SUBDIR = "files";
     private static final String SHARED_PREFS_SUBDIR = "shared_prefs";
     private static final String BACKUP_NAME = "backup.zip";
     private final GoogleSignInService mSignInService;
-    private final String mRootDir;
-    private final String mSharedPrefs;
-    private final String mFilesDir;
-    private final String[] mDataDirs;
     private final String mBackupDir;
     private final String mRootBackupDir;
     private final GeneralData mGeneralData;
@@ -53,10 +47,6 @@ public class GDriveBackupManager {
     private GDriveBackupManager(Context context) {
         mContext = context;
         mGeneralData = GeneralData.instance(context);
-        mRootDir = mContext.getApplicationInfo().dataDir;
-        mSharedPrefs = String.format("%s/%s", mRootDir, SHARED_PREFS_SUBDIR);
-        mFilesDir = String.format("%s/%s", mRootDir, FILES_SUBDIR);
-        mDataDirs = new String[] { mSharedPrefs, mFilesDir };
         mBackupDir = String.format("SmartTubeBackup/%s", context.getPackageName());
         mRootBackupDir = "SmartTubeBackup";
         mSignInService = GoogleSignInService.instance();
@@ -130,10 +120,12 @@ public class GDriveBackupManager {
 
     private void startBackup(String backupDir) {
         // First, copy to the backup dir
-        File source = new File(FileHelpers.getExternalMediaDirectory(mContext), "data");
+        // NOTE: The internal storage, other apps can't read it
+        File source = new File(mContext.getCacheDir(), "gdrive_backup");
         new BackupAndRestoreManager(mContext).backupToDir(source);
         File zipFile = new File(mContext.getCacheDir(), BACKUP_NAME);
         ZipHelper.zipFolder(source, zipFile, null);
+        FileHelpers.delete(source);
 
         Observable<Void> uploadFile = DriveService.uploadFile(zipFile, Uri.parse(String.format("%s/%s", backupDir, BACKUP_NAME)));
 
@@ -170,10 +162,7 @@ public class GDriveBackupManager {
                     if (names == null)
                         return;
 
-                    // remove old data
-                    for (String dataDir : mDataDirs) {
-                        FileHelpers.delete(dataDir);
-                    }
+                    File tempDir = createRestoreDir();
 
                     for (String name : names) {
                         if (name == null)
@@ -182,8 +171,10 @@ public class GDriveBackupManager {
                         MessageHelpers.showLongMessage(mContext, mContext.getString(R.string.app_restore) + "\n" + name);
 
                         DriveService.getFile(Uri.parse(String.format("%s/%s", backupDir, name)))
-                                .blockingSubscribe(inputStream -> FileHelpers.copy(inputStream, new File(mSharedPrefs, fixAltPackageName(name))));
+                                .blockingSubscribe(inputStream -> FileHelpers.copy(inputStream, new File(new File(tempDir, SHARED_PREFS_SUBDIR), new File(fixAltPackageName(name)).getName())));
                     }
+
+                    applyRestoreDir(tempDir);
 
                     // NOTE: Don't restart the app, just kill. The reboot will broke the files.
                     // To apply settings we need to kill the app
@@ -204,19 +195,16 @@ public class GDriveBackupManager {
                     File zipFile = new File(mContext.getCacheDir(), BACKUP_NAME);
                     FileHelpers.copy(inputStream, zipFile);
 
-                    File sharedPrefs = new File(mSharedPrefs);
-
-                    // remove old data
-                    for (String dataDir : mDataDirs) {
-                        FileHelpers.delete(dataDir);
-                    }
+                    File tempDir = createRestoreDir();
 
                     if (ZipHelper.hasDirectories(zipFile)) { // the new format, dirs: /files /share_prefs
-                        ZipHelper.unzipToFolder(zipFile, new File(mRootDir));
+                        ZipHelper.unzipToFolder(zipFile, tempDir);
                     } else { // the old format: only xml files
-                        ZipHelper.unzipToFolder(zipFile, sharedPrefs);
+                        ZipHelper.unzipToFolder(zipFile, new File(tempDir, SHARED_PREFS_SUBDIR));
                     }
-                    fixFileNames(sharedPrefs);
+
+                    zipFile.delete();
+                    applyRestoreDir(tempDir);
 
                     // NOTE: Don't restart the app, just kill. The reboot will broke the files.
                     // To apply settings we need to kill the app
@@ -226,6 +214,24 @@ public class GDriveBackupManager {
                         onError.run();
                     else MessageHelpers.showLongMessage(mContext, error.getMessage());
                 }, () -> MessageHelpers.showMessage(mContext, R.string.msg_done));
+    }
+
+    /**
+     * The backup is unpacked here first, not over the app data
+     */
+    private File createRestoreDir() {
+        File tempDir = new File(mContext.getCacheDir(), "gdrive_restore");
+        FileHelpers.delete(tempDir);
+        return tempDir;
+    }
+
+    private void applyRestoreDir(File tempDir) {
+        boolean restored = new BackupAndRestoreManager(mContext).restoreFromDir(tempDir);
+        FileHelpers.delete(tempDir);
+
+        if (!restored) {
+            throw new IllegalStateException("Backup folder is empty");
+        }
     }
 
     private void logIn(Runnable onDone) {
@@ -255,23 +261,6 @@ public class GDriveBackupManager {
 
     public String getBackupDir() {
         return mBackupDir + getDeviceSuffix();
-    }
-
-    /**
-     * Fix file names from other app versions
-     */
-    private void fixFileNames(File dataDir) {
-        Collection<File> files = FileHelpers.listFileTree(dataDir);
-
-        String suffix = "_preferences.xml";
-        String targetName = mContext.getPackageName() + suffix;
-
-        for (File file : files) {
-            if (file.getName().endsWith(suffix) && !file.getName().endsWith(targetName)) {
-                FileHelpers.copy(file, new File(file.getParentFile(), targetName));
-                FileHelpers.delete(file);
-            }
-        }
     }
 
     private void showRestoreChooserDialog() {

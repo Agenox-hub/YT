@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MOD: round player button. The icon follows the focused/activated state of the button -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content" >
+
+    <FrameLayout
+        android:id="@+id/button"
+        style="?attr/playbackControlsButtonStyle"
+        android:layout_width="@dimen/player_button_size"
+        android:layout_height="@dimen/player_button_size"
+        android:background="@drawable/player_button_background" >
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="@dimen/lb_control_icon_width"
+            android:layout_height="@dimen/lb_control_icon_height"
+            android:layout_gravity="center"
+            android:duplicateParentState="true" />
+    </FrameLayout>
+
+</FrameLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/brand_background"/>
+    <!-- 700x525 image, one to one on a 1080p interface -->
+    <item
+        android:width="350dp"
+        android:height="262.5dp"
+        android:gravity="center"
+        android:drawable="@drawable/rasta_logo_vertical"/>
+</layer-list>

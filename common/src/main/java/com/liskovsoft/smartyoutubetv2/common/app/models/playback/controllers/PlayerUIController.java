@@ -1,8 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
+import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.Lifecycle;
 
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
@@ -23,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCallback;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -37,6 +41,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTr
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -621,7 +626,164 @@ public class PlayerUIController extends BasePlayerController {
             onDislikeClicked(buttonState);
         } else if (buttonId == R.id.action_thumbs_up) {
             onLikeClicked(buttonState);
+        } else if (buttonId == R.id.action_more_options) {
+            showOptionsMenu();
         }
+    }
+
+    /**
+     * All enabled buttons that aren't visible in the player panel.<br/>
+     * The long press on an item does the same as the long press on a player button.
+     */
+    private void showOptionsMenu() {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        FormatItem videoFormat = getPlayer().getVideoFormat();
+        Video video = getVideo();
+
+        // The items below open a nested dialog
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, R.string.playback_settings, R.id.lb_control_high_quality, false,
+                videoFormat != null ? videoFormat.getTitle() : null);
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, R.string.action_video_speed, R.id.action_video_speed, true,
+                getPlayer().getSpeed() + "x");
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE, R.string.action_repeat_mode, R.id.action_repeat, true, null);
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO, R.string.action_video_info, R.id.action_info, false, createVideoStats(video));
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_CHAT, video != null && video.isLive ? R.string.open_chat : R.string.open_comments,
+                R.id.action_chat, video != null && video.isLive, null);
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST, R.string.action_playlist_add, R.id.action_playlist_add, false, null);
+
+        // The items below close the menu
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_LIKE, R.string.action_like, R.id.action_thumbs_up);
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_DISLIKE, R.string.action_dislike, R.id.action_thumbs_down);
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, R.string.action_subscribe, R.id.action_subscribe);
+        appendMenuButton(PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL, R.string.action_channel, R.id.action_channel);
+        if (video != null && video.notificationStates != null) {
+            appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, R.string.header_notifications, R.id.action_subscribe, true, null);
+        }
+
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE, R.string.action_playback_queue, R.id.action_playback_queue, false, null);
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM, R.string.action_video_zoom, R.id.action_video_zoom, false, null);
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE, R.string.video_rotate, R.id.action_rotate);
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP, R.string.video_flip, R.id.action_flip);
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, R.string.action_sound_off, R.id.action_sound_off);
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK, R.string.content_block_provider, R.id.action_content_block);
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_AFR, R.string.auto_frame_rate, R.id.action_afr);
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL, R.string.seek_interval, R.id.action_seek_interval, false, null);
+        appendMenuDialog(PlayerTweaksData.PLAYER_BUTTON_SHARE, R.string.share_link, R.id.action_share, false, null);
+        appendMenuButton(PlayerTweaksData.PLAYER_BUTTON_PIP, R.string.run_in_background, R.id.action_pip);
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING, R.string.screen_dimming, R.id.action_screen_dimming);
+        appendMenuButton(PlayerTweaksData.PLAYER_BUTTON_SEARCH, R.string.action_search, R.id.action_search);
+        appendMenuSwitch(PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS, R.string.action_video_stats, R.id.action_video_stats);
+
+        AppDialogPresenter dialogPresenter = getAppDialogPresenter();
+        dialogPresenter.enableExpandable(false);
+        dialogPresenter.showDialog(getContext().getString(R.string.more_options));
+    }
+
+    private void appendMenuDialog(int buttonFlag, int titleResId, int buttonId, boolean isLongClick, CharSequence description) {
+        if (!getPlayerTweaksData().isPlayerButtonEnabled(buttonFlag)) {
+            return;
+        }
+
+        getAppDialogPresenter().appendSingleButton(UiOptionItem.from(getContext().getString(titleResId), description, new OptionCallback() {
+            @Override
+            public void onSelect(OptionItem optionItem) {
+                clickMenuButton(buttonId, isLongClick);
+            }
+
+            @Override
+            public void onLongPress() {
+                clickMenuButton(buttonId, true);
+            }
+        }));
+    }
+
+    private void appendMenuSwitch(int buttonFlag, int titleResId, int buttonId) {
+        if (!getPlayerTweaksData().isPlayerButtonEnabled(buttonFlag)) {
+            return;
+        }
+
+        getAppDialogPresenter().appendSingleSwitch(UiOptionItem.from(getContext().getString(titleResId), new OptionCallback() {
+            @Override
+            public void onSelect(OptionItem optionItem) {
+                closeMenuAndClick(buttonId);
+            }
+
+            @Override
+            public void onLongPress() {
+                clickMenuButton(buttonId, true);
+            }
+        }, getPlayer().getButtonState(buttonId) == PlayerUI.BUTTON_ON));
+    }
+
+    private void appendMenuButton(int buttonFlag, int titleResId, int buttonId) {
+        if (!getPlayerTweaksData().isPlayerButtonEnabled(buttonFlag)) {
+            return;
+        }
+
+        getAppDialogPresenter().appendSingleButton(UiOptionItem.from(getContext().getString(titleResId), optionItem -> closeMenuAndClick(buttonId)));
+    }
+
+    private void clickMenuButton(int buttonId, boolean isLongClick) {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        int buttonState = getPlayer().getButtonState(buttonId);
+
+        if (isLongClick) {
+            getMainController().onButtonLongClicked(buttonId, buttonState);
+        } else {
+            getMainController().onButtonClicked(buttonId, buttonState);
+        }
+    }
+
+    private void closeMenuAndClick(int buttonId) {
+        getAppDialogPresenter().closeDialog();
+        clickWhenResumed(buttonId, 20);
+    }
+
+    /**
+     * PIP, screen dimming etc don't work properly until the player is in the foreground
+     */
+    private void clickWhenResumed(int buttonId, int attempts) {
+        mHandler.postDelayed(() -> {
+            Activity activity = getActivity();
+            boolean isResumed = !(activity instanceof FragmentActivity) ||
+                    ((FragmentActivity) activity).getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED);
+
+            if (isResumed || attempts <= 0) {
+                clickMenuButton(buttonId, false);
+            } else {
+                clickWhenResumed(buttonId, attempts - 1);
+            }
+        }, 100);
+    }
+
+    /**
+     * Views, date, likes, comments and subscribers
+     */
+    private CharSequence createVideoStats(Video video) {
+        if (video == null) {
+            return null;
+        }
+
+        StringBuilder result = new StringBuilder(video.getSecondTitleFull() != null ? video.getSecondTitleFull() : "");
+
+        for (String item : new String[] {
+                video.likeCount != null ? video.likeCount + Helpers.NON_BREAKING_SPACE + Helpers.THUMB_UP : null,
+                video.dislikeCount != null ? video.dislikeCount + Helpers.NON_BREAKING_SPACE + Helpers.THUMB_DOWN : null,
+                video.commentCount != null ? video.commentCount + Helpers.NON_BREAKING_SPACE + Helpers.SPEECH_BALLOON : null,
+                video.subscriberCount
+        }) {
+            if (item != null) {
+                result.append(" ").append(Video.TERTIARY_TEXT_DELIM).append(" ").append(item.replace(" ", Helpers.NON_BREAKING_SPACE));
+            }
+        }
+
+        return result.length() > 0 ? result : null;
     }
 
     @Override

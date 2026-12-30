@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.util;
 import android.content.Context;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Outline;
 import android.os.Build.VERSION;
 import android.text.Layout;
 import android.text.TextUtils.TruncateAt;
@@ -243,6 +244,16 @@ public class ViewUtil {
             flp.gravity = gravity;
             view.setLayoutParams(flp);
         }
+    }
+
+    public static void enableRoundedCorners(View view, float radius) {
+        view.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, Outline outline) {
+                outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+            }
+        });
+        view.setClipToOutline(true);
     }
 
     public static void setWidth(View view, int width) {

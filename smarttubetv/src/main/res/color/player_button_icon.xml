@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multiplied by the icon color: dark icon over the white focused button. Activated icons keep their accent color. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true" android:color="@color/brand_text_primary"/>
+    <item android:state_focused="true" android:color="@color/player_button_icon_focused"/>
+    <item android:color="@color/brand_text_primary"/>
+</selector>

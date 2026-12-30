@@ -22,6 +22,7 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.Resources;
 import android.content.res.Resources.NotFoundException;
 import android.database.ContentObserver;
+import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.media.AudioManager;
@@ -134,7 +135,6 @@ public class Utils {
     private static final String BOOTSTRAP_ACTIVITY_CLASS_NAME = "com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity";
     private static final String TASK_ID = RemoteControlWorker.class.getSimpleName();
     private static final String TAG = Utils.class.getSimpleName();
-    private static final String QR_CODE_URL_TEMPLATE = "https://api.qrserver.com/v1/create-qr-code/?data=%s";
     private static final int GLOBAL_VOLUME_TYPE = AudioManager.STREAM_MUSIC;
     private static final String GLOBAL_VOLUME_SERVICE = Context.AUDIO_SERVICE;
     public static final Handler sHandler = new Handler(Looper.getMainLooper());
@@ -508,8 +508,18 @@ public class Utils {
         }
     }
 
+    /**
+     * The image never leaves the memory. Use it for the private data (e.g. a sign in code).
+     */
+    public static Bitmap toQrCodeBitmap(String data) {
+        return QrCodeHelper.toBitmap(data);
+    }
+
+    /**
+     * @return a local image with the QR code (data uri)
+     */
     public static String toQrCodeLink(String data) {
-        return String.format(QR_CODE_URL_TEMPLATE, data);
+        return QrCodeHelper.toDataUri(data);
     }
 
     public static void openLink(Context context, String url) {

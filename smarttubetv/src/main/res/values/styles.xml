@@ -81,6 +81,21 @@
         <item name="colorAccent">@color/brand_accent</item>
         <item name="android:selectableItemBackground">@drawable/list_item_background</item>
     </style>
+    <style name="SignInButtonStyle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:background">@drawable/signin_button_background</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/player_button_icon</item>
+        <item name="android:textSize">16sp</item>
+    </style>
     <style name="AppDialogButtonStyle">
         <item name="android:textColor">@color/brand_text_primary</item>
         <item name="android:fontFamily">sans-serif-medium</item>

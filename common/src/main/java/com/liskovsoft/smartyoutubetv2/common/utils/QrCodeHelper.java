@@ -37,7 +37,7 @@ final class QrCodeHelper {
         return "data:image/png;base64," + Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
     }
 
-    private static Bitmap toBitmap(String data) {
+    static Bitmap toBitmap(String data) {
         BitMatrix matrix = toMatrix(data);
         int width = matrix.getWidth();
         int height = matrix.getHeight();

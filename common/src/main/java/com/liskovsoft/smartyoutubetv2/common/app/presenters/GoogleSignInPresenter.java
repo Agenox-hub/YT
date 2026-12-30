@@ -1,20 +1,20 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
+import com.liskovsoft.smartyoutubetv2.common.R;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
 import com.liskovsoft.googleapi.oauth2.impl.GoogleSignInService;
-import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 
 import io.reactivex.disposables.Disposable;
 
 public class GoogleSignInPresenter extends SignInPresenter {
-    private static final String TAG = GoogleSignInPresenter.class.getSimpleName();
     @SuppressLint("StaticFieldLeak")
     private static GoogleSignInPresenter sInstance;
     private final GoogleSignInService mSignInService;
     private Disposable mSignInAction;
+    private boolean mIsCodeShown;
     private Runnable mCallback;
 
     private GoogleSignInPresenter(Context context) {
@@ -46,27 +46,35 @@ public class GoogleSignInPresenter extends SignInPresenter {
     @Override
     public void onViewInitialized() {
         super.onViewInitialized();
-        RxHelper.disposeActions(mSignInAction);
         updateUserCode();
     }
 
     @Override
-    public void onActionClicked() {
-        if (getView() != null) {
-            getView().close();
-        }
+    public void onRetryClicked() {
+        updateUserCode();
+    }
+
+    @Override
+    public void onCancel() {
+        RxHelper.disposeActions(mSignInAction);
+        mCallback = null;
     }
 
     private void updateUserCode() {
+        RxHelper.disposeActions(mSignInAction);
+        mIsCodeShown = false;
+
+        if (getView() != null) {
+            getView().showLoading(getContext().getString(R.string.signin_link_google_title));
+        }
+
         mSignInAction = mSignInService.signInObserve()
                 .subscribe(
-                        code -> getView().showCode(code.getSignInCode(), code.getSignInUrl()),
-                        error -> {
-                            Log.e(TAG, "Sign in error: %s", error.getMessage());
-                            if (getView() != null) {
-                                getView().showCode(error.getMessage(), "");
-                            }
+                        code -> {
+                            mIsCodeShown = true;
+                            showCode(code.getSignInCode(), code.getSignInUrl(), code.getSignInUrl());
                         },
+                        error -> showError(error, mIsCodeShown),
                         () -> {
                             // Success
                             if (getView() != null) {

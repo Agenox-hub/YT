@@ -22,6 +22,7 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.Resources;
 import android.content.res.Resources.NotFoundException;
 import android.database.ContentObserver;
+import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.media.AudioManager;
@@ -505,6 +506,13 @@ public class Utils {
                 );
             }
         }
+    }
+
+    /**
+     * The image never leaves the memory. Use it for the private data (e.g. a sign in code).
+     */
+    public static Bitmap toQrCodeBitmap(String data) {
+        return QrCodeHelper.toBitmap(data);
     }
 
     /**

@@ -136,6 +136,12 @@
         <item tools:targetApi="18" name="android:windowOverscan">true</item>
         <item name="android:windowContentOverlay">@null</item>
     </style>
+    <!-- Startup screen -->
+    <style name="App.Theme.Splash" parent="App.Theme.Leanback.Browse">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <!-- Android 12+ shows the app icon over this color -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/brand_background</item>
+    </style>
     <style name="App.Theme.Leanback.GuidedStep" parent="Theme.Leanback.GuidedStep">
         <item name="android:colorControlHighlight" tools:targetApi="21">#4DFFFFFF</item>
         <item name="guidedStepBackground">@color/brand_background</item>

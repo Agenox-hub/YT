@@ -6,7 +6,7 @@
     <item name="app_banner" type="mipmap">@mipmap/rasta_tv_banner</item>
     <item name="app_icon" type="mipmap">@mipmap/rasta_launcher</item>
     <item name="app_icon_alt" type="mipmap">@mipmap/rasta_launcher</item>
-    <item name="app_logo" type="mipmap">@drawable/rasta_logo_horizontal</item>
-    <item name="app_logo_semi_red" type="mipmap">@drawable/rasta_logo_horizontal</item>
-    <item name="app_logo_semi_grey" type="mipmap">@drawable/rasta_logo_horizontal</item>
+    <item name="app_logo" type="mipmap">@mipmap/rasta_logo_horizontal</item>
+    <item name="app_logo_semi_red" type="mipmap">@mipmap/rasta_logo_horizontal</item>
+    <item name="app_logo_semi_grey" type="mipmap">@mipmap/rasta_logo_horizontal</item>
 </resources>

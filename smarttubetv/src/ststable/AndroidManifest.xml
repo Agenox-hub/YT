@@ -4,6 +4,6 @@
     <application
         android:banner="@mipmap/rasta_tv_banner"
         android:icon="@mipmap/rasta_launcher"
-        android:logo="@drawable/rasta_logo_horizontal"
+        android:logo="@mipmap/rasta_logo_horizontal"
         tools:replace="android:banner,android:icon,android:logo"/>
 </manifest>

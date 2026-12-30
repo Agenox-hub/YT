@@ -41,6 +41,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mSelectedTextColor = -1;
     private int mCardPreviewType;
     private int mThumbQuality;
+    private boolean mIsRoundedCornersEnabled;
     private int mWidth;
     private int mHeight;
 
@@ -59,6 +60,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         mCardPreviewType = getCardPreviewType(context);
         mThumbQuality = getThumbQuality(context);
+        mIsRoundedCornersEnabled = MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS);
 
         boolean isCardMultilineTitleEnabled = isCardMultilineTitleEnabled(context);
         boolean isCardMultilineSubtitleEnabled = isCardMultilineSubtitleEnabled(context);
@@ -85,9 +87,6 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
         cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
-        if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
-            cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
-        }
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
     }
@@ -100,6 +99,11 @@ public class VideoCardPresenter extends LongClickPresenter {
         // background is temporarily visible during animations.
         // NOTE: has visual bug with rounded corners
         //view.setBackgroundColor(backgroundColor);
+
+        // NOTE: selector doesn't work here because BaseCardView filters out the focused state
+        if (VERSION.SDK_INT >= 23 && mIsRoundedCornersEnabled) {
+            view.setForeground(selected ? ContextCompat.getDrawable(view.getContext(), R.drawable.card_focus_frame) : null);
+        }
 
         View infoField = view.findViewById(R.id.info_field);
         if (infoField != null) {

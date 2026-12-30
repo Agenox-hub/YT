@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:minWidth="210dp"
+    android:minWidth="204dp"
     android:paddingStart="16dp"
     android:paddingEnd="12dp"
     android:paddingTop="8dp"
@@ -25,7 +25,7 @@
         android:layout_marginStart="16dp"
 
         android:singleLine="true"
-        android:maxWidth="142sp"
+        android:maxWidth="138sp"
         android:marqueeRepeatLimit="marquee_forever"
         android:ellipsize="marquee"
         android:scrollHorizontally="true"

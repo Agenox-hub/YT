@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MOD: white frame around the focused card -->
+<!-- MOD: frame the card only while it's focused -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <solid android:color="@android:color/transparent"/>
-            <corners android:radius="9dp"/>
-            <stroke
-                android:width="3dp"
-                android:color="@color/brand_text_primary"/>
-        </shape>
-    </item>
+    <item android:state_focused="true" android:drawable="@drawable/card_focus_frame"/>
     <item android:drawable="@android:color/transparent"/>
 </selector>

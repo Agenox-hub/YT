@@ -1,5 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- RastaClaus TV visual identity -->
+    <color name="brand_background">#080808</color>
+    <color name="brand_surface">#161616</color>
+    <color name="brand_surface_raised">#262626</color>
+    <color name="brand_surface_focused">#383838</color>
+    <color name="brand_accent">#E50914</color>
+    <color name="brand_text_primary">#FFFFFF</color>
+    <color name="brand_text_secondary">#A3A3A3</color>
+    <!-- Secondary text over the white caption of a focused card -->
+    <color name="brand_text_secondary_inverse">#5C5C5C</color>
+
+    <!-- MOD: Leanback text and surface colors -->
+    <color name="lb_basic_card_title_text_color">@color/brand_text_primary</color>
+    <color name="lb_basic_card_content_text_color">@color/brand_text_secondary</color>
+    <color name="lb_basic_card_bg_color">@color/brand_surface</color>
+    <color name="lb_basic_card_info_bg_color">@color/brand_surface</color>
+    <color name="lb_browse_header_description_color">@color/brand_text_secondary</color>
+    <color name="lb_search_bar_text">@color/brand_text_primary</color>
+    <color name="lb_search_bar_hint">@color/brand_text_secondary</color>
+    <color name="lb_preference_decor_list_background">@color/brand_surface</color>
+    <color name="lb_preference_item_primary_text_color_default">@color/brand_text_primary</color>
+    <color name="lb_preference_item_secondary_text_color_default">@color/brand_text_secondary</color>
+
     <!-- MOD: Focused player button color (default: #66EEEEEE, new: #E8FFFFFF) -->
     <color name="lb_control_button_color">#86EEEEEE</color>
 
@@ -9,7 +32,7 @@
     <color name="fastlane_background">#0096a6</color>
     <color name="fastlane_background_dark">#004B53</color>
     <color name="default_light_grey">#343434</color>
-    <color name="search_opaque">#0096a6</color>
+    <color name="search_opaque">@color/brand_accent</color>
     <color name="search_opaque_yellow">#ffaa3f</color>
 
     <!-- Card view colors -->
@@ -18,14 +41,14 @@
     <color name="card_selected_background_yellow">#ffaa3f</color>
     <color name="card_selected_background_grey">#343434</color>
     <color name="card_selected_text_black">#000000</color>
-    <color name="card_selected_text_grey">#343434</color>
-    <color name="card_default_background">#0096a6</color>
+    <color name="card_selected_text_grey">#111111</color>
+    <color name="card_default_background">@color/brand_surface</color>
     <color name="card_default_background_dark">#004B53</color>
     <color name="card_default_text">#FFFFFF</color>
 
     <!-- Browse fragment colors -->
     <color name="shelf_background">#282828</color>
-    <color name="shelf_background_dark">#131313</color>
+    <color name="shelf_background_dark">@color/brand_background</color>
     <color name="icon_background">#4A4F51</color>
     <color name="icon_alt_background">#2A2F51</color>
     <color name="player_background">#FF000000</color>
@@ -48,9 +71,9 @@
 
     <!-- Vineyard -->
     <color name="black_87pc">#77000000</color>
-    <color name="primary_dark">#00796B</color>
-    <color name="primary_light">#B2DFDB</color>
-    <color name="primary">#009688</color>
+    <color name="primary_dark">@color/brand_surface</color>
+    <color name="primary_light">@color/brand_surface_raised</color>
+    <color name="primary">@color/brand_surface</color>
     <color name="white_87pc">#DDFFFFFF</color>
 
     <!-- Tooltip mod: extracted private values -->
@@ -60,8 +83,8 @@
     <color name="foreground_material_light_mod">@android:color/black</color>
 
     <!-- Default Orb buttons colors: search, accounts, search settings etc -->
-    <color name="orb_color">@color/grey</color>
-    <color name="orb_bright_color">@color/grey</color>
+    <color name="orb_color">@color/brand_surface_raised</color>
+    <color name="orb_bright_color">#4D4D4D</color>
     <color name="orb_icon_color">@color/white</color>
 
     <!-- Search page mic button color -->

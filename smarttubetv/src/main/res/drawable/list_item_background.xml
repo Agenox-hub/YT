@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Focused item of the dialogs and settings -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item android:start="8dp" android:end="8dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/brand_surface_focused"/>
+                    <corners android:radius="@dimen/lb_rounded_rect_corner_radius"/>
+                </shape>
+            </item>
+            <item
+                android:width="3dp"
+                android:height="20dp"
+                android:gravity="start|center_vertical"
+                android:start="14dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/brand_accent"/>
+                    <corners android:radius="2dp"/>
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/brand_surface_raised"/>
+            <corners android:radius="@dimen/lb_rounded_rect_corner_radius"/>
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

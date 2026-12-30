@@ -42,7 +42,6 @@ import androidx.leanback.widget.RowPresenter;
 import com.liskovsoft.sharedutils.helpers.DateHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.OnControlClickedListener;
@@ -429,10 +428,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         public ViewHolder(View rootView, Presenter descriptionPresenter) {
             super(rootView);
             mPlayerData = PlayerData.instance(rootView.getContext());
-            // MOD: switch between navigation modes
-            PlayerTweaksData tweaksData = PlayerTweaksData.instance(rootView.getContext());
-            PlaybackTransportRowPresenter.this.mPlaybackControlsPresenter.setSharedFocusEnabled(tweaksData.isSyncRowButtonIndexEnabled());
-            PlaybackTransportRowPresenter.this.mSecondaryControlsPresenter.setSharedFocusEnabled(tweaksData.isSyncRowButtonIndexEnabled());
+            // MOD: both bars are placed in the same row, so each one has its own focus
+            PlaybackTransportRowPresenter.this.mPlaybackControlsPresenter.setSharedFocusEnabled(false);
+            PlaybackTransportRowPresenter.this.mSecondaryControlsPresenter.setSharedFocusEnabled(false);
             mImageView = (ImageView) rootView.findViewById(R.id.image);
             mDescriptionDock = (ViewGroup) rootView.findViewById(R.id.description_dock);
             mCurrentTime = (TextView) rootView.findViewById(R.id.current_time);
@@ -644,9 +642,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mThumbsBar.clearThumbBitmaps();
                     break;
                 case CONTROLS_MODE_COMPACT:
-                    mControlsVh.view.setVisibility(View.GONE);
-                    // MOD: use GONE to move previews closer to seek bar
-                    mSecondaryControlsVh.view.setVisibility(View.GONE);
+                    // The controls are below the seek bar, INVISIBLE keeps the bar in place
+                    mControlsVh.view.setVisibility(View.INVISIBLE);
+                    mSecondaryControlsVh.view.setVisibility(View.INVISIBLE);
                     mDescriptionViewHolder.view.setVisibility(View.GONE);
                     mAdditionalInfo.setVisibility(View.GONE);
                     //mTimeInfo.setVisibility(View.GONE);
@@ -925,8 +923,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         setSelectEffectEnabled(false);
 
         mPlaybackControlsPresenter = new ControlBarPresenter(com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_control_bar);
-        mPlaybackControlsPresenter.setDefaultFocusToMiddle(false);
-        mPlaybackControlsPresenter.setFocusRecovery(true);
+        mPlaybackControlsPresenter.setDefaultFocusToMiddle(true); // play button
+        mPlaybackControlsPresenter.setFocusRecovery(false); // always start from the play button
         mSecondaryControlsPresenter = new ControlBarPresenter(com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_control_bar);
         mSecondaryControlsPresenter.setDefaultFocusToMiddle(false);
         mSecondaryControlsPresenter.setFocusRecovery(true);

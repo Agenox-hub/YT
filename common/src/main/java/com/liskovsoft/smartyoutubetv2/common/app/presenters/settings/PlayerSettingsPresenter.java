@@ -452,11 +452,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setQualityInfoBitrateEnabled(option.isSelected()),
                 mPlayerTweaksData.isQualityInfoBitrateEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_global_focus),
-                getContext().getString(R.string.player_global_focus_desc),
-                option -> mPlayerTweaksData.setSyncRowButtonIndexEnabled(option.isSelected()),
-                mPlayerTweaksData.isSyncRowButtonIndexEnabled()));
-
         options.add(UiOptionItem.from(getContext().getString(R.string.player_ui_on_next),
                 option -> mPlayerTweaksData.setPlayerUiOnNextEnabled(option.isSelected()),
                 mPlayerTweaksData.isPlayerUiOnNextEnabled()));

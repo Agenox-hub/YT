@@ -279,6 +279,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return (mPlayerButtons & menuItems) == menuItems;
     }
 
+    /**
+     * There are enabled buttons that aren't visible in the player panel
+     */
+    public boolean isPlayerMenuEnabled() {
+        return (mPlayerButtons & ~(PLAYER_BUTTON_PREVIOUS | PLAYER_BUTTON_PLAY_PAUSE | PLAYER_BUTTON_NEXT | PLAYER_BUTTON_SUBTITLES)) != 0;
+    }
+
     public void setPlayerButtonEnabled(int playerButtons) {
         mPlayerButtons |= playerButtons;
         persistData();

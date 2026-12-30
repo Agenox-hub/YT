@@ -3,8 +3,9 @@
     <!-- Default, same as xhdpi -->
     <!-- 320dpi, Amazon Fire TV Stick -->
 
-    <dimen name="card_width">194dp</dimen>
-    <dimen name="card_height">109dp</dimen>
+    <!-- 16:9, about three cards per row (scale 1.0x). Old value: 194x109dp -->
+    <dimen name="card_width">256dp</dimen>
+    <dimen name="card_height">144dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
     <dimen name="card_badge_text_size">12sp</dimen>
 
@@ -107,7 +108,7 @@
     -->
     <!--<dimen name="lb_browse_item_horizontal_spacing">15dp</dimen>-->
     <!--<dimen name="lb_browse_item_vertical_spacing">15dp</dimen>-->
-    <dimen name="grid_item_horizontal_spacing">20dp</dimen>
+    <dimen name="grid_item_horizontal_spacing">28dp</dimen>
     <dimen name="grid_item_vertical_spacing">24dp</dimen>
     <dimen name="grid_horizontal_margin">25dp</dimen>
 
@@ -124,9 +125,22 @@
     <dimen name="lb_basic_card_info_height">56dp</dimen>
     <dimen name="lb_basic_card_info_padding">8dp</dimen>
     <dimen name="lb_basic_card_info_text_margin">2dp</dimen>
-    <dimen name="lb_basic_card_title_text_size">15sp</dimen>
-    <dimen name="lb_basic_card_content_text_size">12sp</dimen>
+    <dimen name="lb_basic_card_title_text_size">16sp</dimen>
+    <dimen name="lb_basic_card_content_text_size">13sp</dimen>
     <dimen name="lb_basic_card_info_badge_size">16dp</dimen>
+    <!-- The caption has no background: align it with the thumbnail -->
+    <dimen name="lb_basic_card_info_padding_horizontal">2dp</dimen>
+    <dimen name="lb_basic_card_info_padding_top">10dp</dimen>
+
+    <!-- Player panel -->
+    <dimen name="player_button_size">48dp</dimen>
+    <dimen name="player_play_button_size">60dp</dimen>
+    <dimen name="player_controls_row_height">68dp</dimen>
+    <dimen name="lb_playback_controls_child_margin_default">56dp</dimen>
+    <dimen name="lb_playback_transport_progressbar_active_radius">8dp</dimen>
+    <dimen name="lb_playback_transport_control_info_margin_bottom">8dp</dimen>
+    <dimen name="lb_details_description_title_text_size">24sp</dimen>
+    <dimen name="lb_details_description_title_resized_text_size">22sp</dimen>
 
     <!-- Elements below aren't used in the app -->
     <dimen name="spinner_width">50dp</dimen>

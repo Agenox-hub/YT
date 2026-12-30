@@ -132,6 +132,7 @@ public class AppPreferenceManager {
             };
             preference.setPersistent(false);
             preference.setTitle(item.getTitle());
+            preference.setSummary(item.getDescription());
             preference.setOnPreferenceClickListener(pref -> {
                 item.onSelect(true);
                 return true;
@@ -148,7 +149,16 @@ public class AppPreferenceManager {
 
         if (category.options.size() == 1) {
             OptionItem item = category.options.get(0);
-            Preference preference = new CheckBoxPreference(mContext);
+            Preference preference = new CheckBoxPreference(mContext) {
+                @Override
+                public void onBindViewHolder(PreferenceViewHolder holder) {
+                    super.onBindViewHolder(holder);
+                    holder.itemView.setOnLongClickListener(v -> {
+                        item.onLongPress();
+                        return true;
+                    });
+                }
+            };
             preference.setPersistent(false);
             preference.setTitle(item.getTitle());
             preference.setDefaultValue(item.isSelected());

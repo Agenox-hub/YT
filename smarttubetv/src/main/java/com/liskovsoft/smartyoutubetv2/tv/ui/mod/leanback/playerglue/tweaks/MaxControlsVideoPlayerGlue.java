@@ -28,7 +28,6 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
     private Video mVideo;
     private LiveStateProvider mLiveStateProvider;
     private WeakReference<PlaybackTransportRowPresenter.ViewHolder> mTransportViewHolder;
-    private WeakReference<AbstractDetailsDescriptionPresenter.ViewHolder> mDescriptionViewHolder;
 
     /**
      * Constructor for the glue.
@@ -46,8 +45,6 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 new AbstractDetailsDescriptionPresenter() {
                     @Override
                     protected void onBindDescription(ViewHolder viewHolder, Object obj) {
-                        mDescriptionViewHolder = new WeakReference<>(viewHolder);
-
                         fixClippedTitle(viewHolder);
                         //fixOverlappedTitle(viewHolder);
                         fixThumbOverlapping(viewHolder);
@@ -176,10 +173,6 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         if (getTransportViewHolder() != null) { // the chapter title when show seeking ui
             getTransportViewHolder().setSeekPreviewTitle(title);
         }
-        if (getDescriptionViewHolder() != null) { // the chapter title when show full ui
-            getDescriptionViewHolder().getBody().setText(title);
-            getDescriptionViewHolder().getBody().setVisibility(title != null ? View.VISIBLE: View.GONE);
-        }
     }
 
     public void setSeekBarSegments(List<SeekBarSegment> segments) {
@@ -237,10 +230,6 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
 
     private ViewHolder getTransportViewHolder() {
         return mTransportViewHolder != null ? mTransportViewHolder.get() : null;
-    }
-
-    private AbstractDetailsDescriptionPresenter.ViewHolder getDescriptionViewHolder() {
-        return mDescriptionViewHolder != null ? mDescriptionViewHolder.get() : null;
     }
 
     public abstract void onTopEdgeFocused();

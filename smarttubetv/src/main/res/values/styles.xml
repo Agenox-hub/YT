@@ -36,6 +36,11 @@
         <item name="android:textColor">@color/lb_basic_card_title_text_color</item>
         <item name="android:textSize">@dimen/lb_basic_card_title_text_size</item>
     </style>
+    <style name="TextAppearance.Leanback.DetailsDescriptionTitle">
+        <item name="android:textSize">@dimen/lb_details_description_title_text_size</item>
+        <item name="android:textColor">@color/brand_text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
     <style name="TextAppearance.Leanback.Row.Header" parent="TextAppearance.Leanback.Header">
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
@@ -184,9 +189,9 @@
 
     <!--  Color scheme: Dark Grey (Default, RastaClaus TV identity)  -->
     <style name="App.Theme.DarkGrey.Player" parent="App.Theme.Leanback.Player">
-        <item name="playbackProgressPrimaryColor">@color/red</item>
-        <item name="playbackProgressSecondaryColor">@color/light_red</item>
-        <item name="playbackControlsIconHighlightColor">@color/red</item>
+        <item name="playbackProgressPrimaryColor">@color/brand_accent</item>
+        <item name="playbackProgressSecondaryColor">@color/player_progress_secondary</item>
+        <item name="playbackControlsIconHighlightColor">@color/brand_accent</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Dark</item>
         <item name="shelfBackground">@color/brand_background</item>
         <item name="cardDefaultBackground">@color/brand_surface</item>
@@ -219,7 +224,7 @@
     <!--  Color scheme: Red -->
     <style name="App.Theme.Red.Player" parent="App.Theme.Leanback.Player">
         <item name="playbackProgressPrimaryColor">@color/semi_red</item>
-        <item name="playbackProgressSecondaryColor">@color/light_red</item>
+        <item name="playbackProgressSecondaryColor">@color/player_progress_secondary</item>
         <item name="playbackControlsIconHighlightColor">@color/semi_red</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Red</item>
         <item name="shelfBackground">@color/scheme_red_shelf_background_dark</item>
@@ -284,7 +289,7 @@
     </style>
     <style name="App.Theme.DarkGrey2.OLED.Player" parent="App.Theme.DarkGrey.OLED.Player">
         <item name="playbackProgressPrimaryColor">@color/semi_grey</item>
-        <item name="playbackProgressSecondaryColor">@color/light_grey</item>
+        <item name="playbackProgressSecondaryColor">@color/player_progress_secondary</item>
         <item name="playbackControlsIconHighlightColor">@color/grey</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/grey</item>
         <item name="brandColor">@color/grey</item>

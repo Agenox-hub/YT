@@ -842,7 +842,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPlayerGlue != null && video != null) {
             // Preserve player formatting
             mPlayerGlue.setTitle(video.getTitleFull() != null ? video.getTitleFull() : "...");
-            mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
+            mPlayerGlue.setSubtitle(createSubtitle(video));
             mPlayerGlue.setVideo(video);
         }
     }
@@ -857,33 +857,22 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mBackgroundManager.showBackgroundColor(colorResId);
     }
 
+    /**
+     * Only the channel. The views, likes etc are placed in the options menu.
+     */
     private CharSequence createSubtitle(Video video) {
-        CharSequence result = video.getSecondTitleFull();
+        CharSequence result = video.getAuthor();
+
+        if (result == null) {
+            result = video.getSecondTitleFull();
+        }
 
         if (getContext() != null && video.isLive) {
-            result = TextUtils.concat( result, " ", Video.TERTIARY_TEXT_DELIM, " ", Utils.color(getContext().getString(R.string.badge_live), ContextCompat.getColor(getContext(), R.color.red)));
+            result = TextUtils.concat(result != null ? result : "", " ", Video.TERTIARY_TEXT_DELIM, " ",
+                    Utils.color(getContext().getString(R.string.badge_live), ContextCompat.getColor(getContext(), R.color.brand_accent)));
         }
 
-        if (getContext() != null && video.likeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.likeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_UP); // color of thumb cannot be changed
-        }
-
-        if (getContext() != null && video.dislikeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.dislikeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_DOWN); // color of thumb cannot be changed
-        }
-
-        // Always, unlike the likes and dislikes (Show likes/dislikes count). Before the subscribers: the modern player cuts
-        // the end of a line too long to fit. Kept in one piece where the count has a space (e.g. "1,1 тыс.").
-        if (getContext() != null && video.commentCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.commentCount.replace(" ", Helpers.NON_BREAKING_SPACE),
-                    Helpers.NON_BREAKING_SPACE, Helpers.SPEECH_BALLOON);
-        }
-
-        if (getContext() != null && video.subscriberCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.subscriberCount.replace(" ", Helpers.NON_BREAKING_SPACE));
-        }
-
-        return result;
+        return result != null ? result : "...";
     }
 
     private CharSequence createNextTitle(Video video) {

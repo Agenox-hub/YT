@@ -13,6 +13,7 @@
  */
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips;
 
+import android.graphics.PorterDuff;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,12 +21,14 @@ import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.core.content.ContextCompat;
 import androidx.leanback.R;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.PlaybackControlsRow;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.PresenterSelector;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PaddingAction;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.TwoStateAction;
 
 /**
  * Displays primary and secondary controls for a {@link PlaybackControlsRow}.
@@ -95,7 +98,11 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
         public ViewHolder onCreateViewHolder(ViewGroup parent) {
             View v = LayoutInflater.from(parent.getContext())
                     .inflate(mLayoutResourceId, parent, false);
-            return new ActionViewHolder(v);
+            ActionViewHolder vh = new ActionViewHolder(v);
+            // MOD: dark icon when the (white) button is focused
+            vh.mIcon.setImageTintList(ContextCompat.getColorStateList(parent.getContext(), com.liskovsoft.smartyoutubetv2.tv.R.color.player_button_icon));
+            vh.mIcon.setImageTintMode(PorterDuff.Mode.MULTIPLY);
+            return vh;
         }
 
         // Used inside: com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.ViewHolder.bindControlToAction()
@@ -106,6 +113,8 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             ActionViewHolder vh = (ActionViewHolder) viewHolder;
 
             vh.mIcon.setImageDrawable(action.getIcon());
+            // MOD: highlight the play button, keep the accent color of the enabled options
+            styleButton(vh.mFocusableView, action);
             if (action instanceof PaddingAction) {
                 int padding = ((PaddingAction) action).getPadding();
                 if (padding > 0) {
@@ -131,6 +140,21 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                     TooltipCompatHandler.setTooltipText(vh.mFocusableView, action.getLabel1());
                 }
             }
+        }
+
+        private void styleButton(View button, Action action) {
+            boolean isPlay = action instanceof PlaybackControlsRow.PlayPauseAction;
+            int size = button.getResources().getDimensionPixelSize(isPlay ?
+                    com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_play_button_size : com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_button_size);
+            ViewGroup.LayoutParams params = button.getLayoutParams();
+            if (params.width != size) {
+                params.width = size;
+                params.height = size;
+                button.setLayoutParams(params);
+                button.setBackgroundResource(isPlay ? com.liskovsoft.smartyoutubetv2.tv.R.drawable.player_play_button_background :
+                        com.liskovsoft.smartyoutubetv2.tv.R.drawable.player_button_background);
+            }
+            button.setActivated(action instanceof TwoStateAction && ((TwoStateAction) action).getIndex() == TwoStateAction.INDEX_ON);
         }
 
         @Override

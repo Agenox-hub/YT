@@ -2,14 +2,14 @@ include ':smarttubetv', ':common', ':chatkit', ':leanbackassistant', ':leanback-
 
 def rootDir = settingsDir
 
-// The credentials aren't encrypted without these patches. Don't let such a build to pass unnoticed.
+// The credentials aren't encrypted without the changes of our forks. Don't let such a build pass unnoticed.
 [
         'SharedModules/sharedutils/src/main/java/com/liskovsoft/sharedutils/prefs/GlobalPreferences.java',
         'MediaServiceCore/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServiceData.java'
 ].each {
     def file = new File(rootDir, it)
     if (!file.exists() || !file.text.contains('MediaServiceTokens(')) {
-        throw new GradleException("The security patches aren't applied (${it}). Run: security/apply-patches.sh")
+        throw new GradleException("No security changes in ${it}. Run: git submodule sync && git submodule update --init")
     }
 }
 

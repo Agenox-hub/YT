@@ -1,3 +1,1 @@
-# The patches keep the line endings of the patched files
-*.patch -text
 *.sh text eol=lf

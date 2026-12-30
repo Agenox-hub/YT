@@ -7,13 +7,13 @@ Antes de instalarla hay que completar las [pruebas en dispositivo](#pruebas-ante
 
 | Hallazgo | Qué se hizo | Dónde |
 |---|---|---|
-| **A1** Credenciales de Google en claro | Cuentas y tokens de sesión cifrados con AES-256-GCM; la clave está protegida por Android Keystore. Los datos antiguos en claro se cifran en el primer arranque. Si el Keystore falla no se guarda nada en claro: hay que volver a iniciar sesión. | Parches: `CredentialCipher`, `GlobalPreferences`, `MediaServiceData` |
+| **A1** Credenciales de Google en claro | Cuentas y tokens de sesión cifrados con AES-256-GCM; la clave está protegida por Android Keystore. Los datos antiguos en claro se cifran en el primer arranque. Si el Keystore falla no se guarda nada en claro: hay que volver a iniciar sesión. | Forks: `CredentialCipher`, `GlobalPreferences`, `MediaServiceData` |
 | | Las copias (local y Google Drive) ya no incluyen credenciales, y restaurar una copia no las importa. Las cuentas actuales se conservan. | `BackupSanitizer`, `BackupAndRestoreManager`, `GDriveBackupManager` |
 | | Copia local automática desactivada por defecto. Copia de Android y transferencia entre dispositivos desactivadas. | `GeneralData`, `AndroidManifest.xml`, `data_extraction_rules.xml` |
-| | El código de dispositivo y el secreto del cliente OAuth ya no aparecen en los mensajes de error; el registro de red no incluye cuerpos ni cabeceras. | Parches: `AuthService`, `OkHttpCommons` |
-| **A2** TLS sin validar | Eliminado el código que aceptaba cualquier certificado o nombre de servidor. Mínimo Android 8.0 (API 26). | Parche SharedModules, `smarttubetv/build.gradle` |
+| | El código de dispositivo y el secreto del cliente OAuth ya no aparecen en los mensajes de error; el registro de red no incluye cuerpos ni cabeceras. | Forks: `AuthService`, `OkHttpCommons` |
+| **A2** TLS sin validar | Eliminado el código que aceptaba cualquier certificado o nombre de servidor. Mínimo Android 8.0 (API 26). | Fork SharedModules, `smarttubetv/build.gradle` |
 | **A3** Actualizaciones del autor original | Sin direcciones de actualización; opciones ocultas y permisos de instalar/desinstalar apps retirados. | `AppUpdatePresenter`, `update_urls.xml`, manifiesto |
-| **A4** `libj2v8.so` de origen desconocido | Sustituida por la oficial de Maven Central 6.2.1. En los APK compilados, los archivos arm64 y armv7 coinciden byte a byte con los oficiales. | Parche MediaServiceCore |
+| **A4** `libj2v8.so` de origen desconocido | Sustituida por la oficial de Maven Central 6.2.1. En los APK compilados, los archivos arm64 y armv7 coinciden byte a byte con los oficiales. | Fork MediaServiceCore |
 | **M1** Telemetría | Firebase, Crashlytics y `google-services.json` eliminados. | `smarttubetv/build.gradle` |
 | **M2** Clave de firma en CI | CI sin secretos, sin firma, sin publicar APK y con permisos de solo lectura. La clave de release ya no firma compilaciones de depuración. | `CI.yml`, `smarttubetv/build.gradle`, `.gitignore` |
 | **M5** QR enviado a un tercero | Los códigos QR se generan en el dispositivo (ZXing). | `QrCodeHelper` |
@@ -30,17 +30,18 @@ puede escribir en los directorios de ajustes y nunca credenciales.
 - Tras restaurar una copia en otro televisor hay que iniciar sesión de nuevo.
 - Android 7.1 y anteriores dejan de ser compatibles.
 
-## Forks necesarios
+## Forks de los submódulos
 
-Parte de los cambios está en submódulos de `yuliskov`. Mientras no existan los forks se aplican como parches, y Gradle se niega a compilar sin ellos.
+Parte de los cambios está en los forks de Agenox, en la rama `claude/hopeful-brahmagupta-571z3w`. `YT` fija el commit exacto y Gradle se
+niega a compilar si faltan los cambios.
 
-| Crear | A partir de | Commit base |
+| Fork | Commit original | Commit con los cambios |
 |---|---|---|
-| `Agenox-hub/SharedModules` | `yuliskov/SharedModules` | `70845d6d71457c17ca0e002e5a48ca25b5f01a71` |
-| `Agenox-hub/MediaServiceCore` | `yuliskov/MediaServiceCore` | `8df99e6f9fba765441a33af307cb5b12ec962df8` |
+| `Agenox-hub/SharedModules` | `70845d6d71457c17ca0e002e5a48ca25b5f01a71` | `63be41cea1b3fb9543673967371f0e7ebc20fd10` |
+| `Agenox-hub/MediaServiceCore` | `8df99e6f9fba765441a33af307cb5b12ec962df8` | `69c99f5adfdd76add0f41a50174cf60e020db8e1` |
 
-Después: aplicar cada parche de `security/patches` en una rama del fork, cambiar las URL de `.gitmodules`, actualizar los commits
-fijados y retirar el paso de parches de `CI.yml`.
+**No borrar esas ramas** antes de integrarlas en `master` de cada fork: `YT` dejaría de poder descargarlas. Integrarlas con *merge*, no con
+*squash* ni *rebase*, para que los commits fijados se conserven. Al traer cambios de `yuliskov`, revisar que no reviertan los anteriores.
 
 ## Compilar y comprobar
 
@@ -48,7 +49,6 @@ Requiere JDK 11 (Robolectric 4.6.1 no admite 17) y Android SDK 34. No hace falta
 
 ```bash
 git submodule update --init
-./security/apply-patches.sh
 ./gradlew assembleStbetaRelease
 ./security/check-apk.sh smarttubetv/build/outputs/apk/stbeta/release/*.apk
 ```
@@ -119,5 +119,5 @@ adb shell getprop ro.product.cpu.abilist
 - [ ] El tráfico de una sesión no contacta con `api.qrserver.com`, Firebase ni `github.com/yuliskov`.
 
 **Antes de distribuir**
-- [ ] CI en verde en GitHub, forks creados e identificador de app decidido.
+- [ ] CI en verde en GitHub, ramas de los forks integradas e identificador de app decidido.
 - [ ] Clave de firma nueva, guardada fuera del repositorio y de CI ordinaria.
